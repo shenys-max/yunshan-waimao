@@ -280,7 +280,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       <button class="plan-btn" id="planBtn" type="button" disabled>一键生成方案</button>
     </div>
     <form class="plan-form" id="planForm" hidden>
-      <p class="pf-lead">填 3 项、勾 2 项，大约 15 秒。<b>方案会结合你查的这组 HS 数据和企业情况来写。</b></p>
+      <p class="pf-lead"><b>方案会结合你查的这组 HS 数据和企业情况来写。</b></p>
       <div class="pf-grid">
         <label class="pf-cell">主营产品
           <input id="pfProduct" type="text" maxlength="60" placeholder="例如：不锈钢保温杯" autocomplete="off">
@@ -996,7 +996,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     $('planBtn').disabled = !hasData || planBusy;
     $('planBtn').textContent = '一键生成方案';
     $('planHint').textContent = hasData
-      ? '免费 · 约 15 秒：填 3 项、勾 2 项，AI 结合这组 HS 数据和企业情况，生成一份专属外贸运营方案。'
+      ? '免费 · 结合这组 HS 数据和企业情况，生成一份专属外贸运营方案。'
       : '当前编码暂无贸易数据，换个 HS 编码后再试。';
   }
 
@@ -1193,7 +1193,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       out.innerHTML = mdPlan(planText) +
         '<div class="plan-actions"><button type="button" class="plan-copy" id="planCopy">复制方案</button>' +
         '<button type="button" class="plan-copy" id="planAgain">重新生成</button></div>' +
-        '<p class="plan-note">以上由 AI 结合当前查询数据生成，仅供方向参考；具体服务内容、价格和承诺以双方确认的方案和报价单为准。</p>';
+        '<p class="plan-note">以上结合当前查询数据生成，仅供方向参考；具体服务内容、价格和承诺以双方确认的方案和报价单为准。</p>';
       $('planCopy').addEventListener('click', copyPlanText);
       $('planAgain').addEventListener('click', function(){ if(!planBusy) generatePlan(profile); });
       $('planHint').textContent = '';
