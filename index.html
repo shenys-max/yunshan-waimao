@@ -1046,6 +1046,8 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     if(!/^\d{4,8}$/.test(hs)){
       setStatus('HS 编码要输 4–8 位数字，例如 961700 或 96170090。', 'err');
       $('result').hidden = true;
+      planState = null;
+      resetPlan();
       return;
     }
     var flow = $('flow').value === 'M' ? 'M' : 'X';
@@ -1074,6 +1076,8 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       } else {
         setStatus('读取本地数据失败，请稍后重试。', 'err');
       }
+      planState = null;
+      resetPlan();
       return;
     }
     await countriesPromise;
@@ -1083,6 +1087,8 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     if(!keys.length){
       $('go').disabled = false;
       setStatus('没有找到以 ' + hs + ' 开头的 HS 编码，请确认输入是否正确。', 'err');
+      planState = null;
+      resetPlan();
       return;
     }
 
