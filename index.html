@@ -289,7 +289,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
           <input id="pfCompany" type="text" maxlength="60" placeholder="公司名称或简称" autocomplete="organization">
         </label>
         <label class="pf-cell">联系电话
-          <input id="pfPhone" type="tel" maxlength="20" placeholder="手机号" autocomplete="tel">
+          <input id="pfPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel">
         </label>
       </div>
       <div class="pf-checks">
@@ -984,6 +984,30 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     return names.slice(0, 4);
   }
 
+  var QUOTA_LIMIT = 3;
+  var QUOTA_MSG = '这台设备今天 3 次生成已经用完了，明天再来；着急可以直接联系沈云山 175 0750 0007。';
+  function quotaToday(){
+    var d = new Date();
+    function p(n){ return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function quotaUsed(){
+    try{
+      var o = JSON.parse(localStorage.getItem('yswm_ai_quota') || '{}') || {};
+      return (o.date === quotaToday() && typeof o.n === 'number') ? o.n : 0;
+    }catch(e){ return 0; }
+  }
+  function quotaAdd(){
+    try{
+      var n = quotaUsed() + 1;
+      localStorage.setItem('yswm_ai_quota', JSON.stringify({ date: quotaToday(), n: n }));
+      return n;
+    }catch(e){ return 0; }
+  }
+  function quotaBlocked(){
+    return !adminKey && quotaUsed() >= QUOTA_LIMIT;
+  }
+
   function resetPlan(){
     planText = '';
     var out = $('planOut');
@@ -996,7 +1020,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     $('planBtn').disabled = !hasData || planBusy;
     $('planBtn').textContent = '一键生成方案';
     $('planHint').textContent = hasData
-      ? '免费 · 结合这组 HS 数据和企业情况，生成一份专属外贸运营方案。'
+      ? '免费 · 结合这组 HS 数据和企业情况，生成一份专属外贸运营方案。每台设备每天 3 次。'
       : '当前编码暂无贸易数据，换个 HS 编码后再试。';
   }
 
@@ -1007,6 +1031,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
   }
 
   function openPlanForm(){
+    if(quotaBlocked()){ $('planHint').textContent = QUOTA_MSG; return; }
     var hasData = !!(planState && (planState.totalNew !== null || planState.totalOld !== null || planState.ranking.length));
     if(!hasData){ $('planHint').textContent = '当前编码暂无贸易数据，换个 HS 编码后再试。'; return; }
     $('planBtn').hidden = true;
@@ -1029,7 +1054,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     var phone = $('pfPhone').value.trim();
     if(!product){ $('pfErr').textContent = '请填一下主营产品。'; $('pfErr').hidden = false; return; }
     if(!company){ $('pfErr').textContent = '请填一下企业名称。'; $('pfErr').hidden = false; return; }
-    if(!/^[0-9+\-\s]{6,20}$/.test(phone)){ $('pfErr').textContent = '请填一个能打通的联系电话。'; $('pfErr').hidden = false; return; }
+    if(!/^\d{11}$/.test(phone)){ $('pfErr').textContent = '请填 11 位手机号。'; $('pfErr').hidden = false; return; }
     $('pfErr').hidden = true;
     planProfile = {
       company: company, product: product, phone: phone,
@@ -1159,6 +1184,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       $('planHint').textContent = '当前编码暂无贸易数据，换个 HS 编码后再试。';
       return;
     }
+    if(quotaBlocked()){ $('planHint').textContent = QUOTA_MSG; return; }
     planBusy = true;
     $('planBtn').disabled = true;
     $('planBtn').textContent = '生成中…';
@@ -1190,6 +1216,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       if(!text.trim()) throw new Error('empty');
       if(planState !== st) return;
       planText = text.trim();
+      if(!adminKey) quotaAdd();
       out.innerHTML = mdPlan(planText) +
         '<div class="plan-actions"><button type="button" class="plan-copy" id="planCopy">复制方案</button>' +
         '<button type="button" class="plan-copy" id="planAgain">重新生成</button></div>' +
