@@ -59,16 +59,10 @@ body::before{
 }
 .panel-title{font-size:12px;letter-spacing:.12em;color:var(--muted);margin-bottom:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.grid.simple{grid-template-columns:1fr auto}
-.grid.simple .go-btn{min-width:120px;padding:0 18px}
+.grid.query{grid-template-columns:minmax(0,1fr) 130px auto}
+.grid.query .go-btn{min-width:120px;padding:0 18px}
 .hint{font-size:11px;color:var(--muted);margin:10px 2px 0;line-height:1.6}
 .hint b{color:#bfe9ff;font-weight:600}
-.adv{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:0 10px}
-.adv summary{cursor:pointer;font-size:12px;color:var(--muted);padding:9px 0;list-style:none}
-.adv summary::-webkit-details-marker{display:none}
-.adv summary::before{content:"▸ ";color:var(--cyan)}
-.adv[open] summary::before{content:"▾ "}
-.adv .grid{margin:2px 0 12px}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:11px;color:var(--muted);letter-spacing:.08em}
 .field input,.field select{
@@ -102,6 +96,7 @@ body::before{
 /* results */
 .result{display:flex;flex-direction:column;gap:14px}
 .result[hidden]{display:none}
+.match{font-size:12px;color:var(--muted);line-height:1.6;margin:0 2px}
 
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .kpi{
@@ -146,6 +141,11 @@ td.flag{color:var(--amber);text-align:left;white-space:normal}
 .note a{color:#8fc4ff}
 
 footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-height:1.7}
+@media (max-width:560px){
+  .grid.query{grid-template-columns:minmax(0,1fr) 112px}
+  .grid.query .field-btn{grid-column:1 / -1}
+  .grid.query .go-btn{width:100%}
+}
 @media (max-width:520px){
   .hero h1{font-size:18px}
   .k-val{font-size:19px}
@@ -166,49 +166,29 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
 
   <section class="panel">
     <div class="panel-title">输入 HS 编码，看市场趋势</div>
-    <div class="grid simple">
+    <div class="grid query">
       <div class="field">
-        <label for="hs">HS 编码（4–6 位）</label>
-        <input id="hs" inputmode="numeric" maxlength="6" value="961700" placeholder="如 961700">
+        <label for="hs">HS 编码（4–8 位）</label>
+        <input id="hs" inputmode="numeric" maxlength="8" value="961700" placeholder="如 630612 或 63061200">
+      </div>
+      <div class="field">
+        <label for="flow">贸易流向</label>
+        <select id="flow">
+          <option value="X">出口</option>
+          <option value="M">进口</option>
+        </select>
       </div>
       <div class="field field-btn">
         <button class="go-btn" id="go" type="button">查询趋势</button>
       </div>
     </div>
-    <div class="hint">默认查：<b>最近一年</b> · <b>中国 → 全球</b> · 出口。</div>
-    <details class="adv">
-      <summary>高级选项：报告国 / 伙伴国 / 流向 / 年份</summary>
-      <div class="grid">
-        <div class="field">
-          <label for="reporter">报告国（谁的数据）</label>
-          <select id="reporter"></select>
-        </div>
-        <div class="field">
-          <label for="partner">伙伴国（对谁）</label>
-          <select id="partner"></select>
-        </div>
-        <div class="field">
-          <label for="flow">贸易流向</label>
-          <select id="flow">
-            <option value="X">出口</option>
-            <option value="M">进口</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="startYear">起始年</label>
-          <select id="startYear"></select>
-        </div>
-        <div class="field">
-          <label for="endYear">结束年</label>
-          <select id="endYear"></select>
-        </div>
-      </div>
-    </details>
+    <div class="hint">查询 <b>中国</b> · <b>2024–2025</b> 年数据，按输入编码自动汇总细分商品。</div>
   </section>
 
   <div id="status" class="status" role="status" aria-live="polite"></div>
 
   <section id="result" class="result" hidden>
+    <div class="match" id="matchInfo"></div>
     <div class="kpis">
       <div class="kpi">
         <div class="k-label">最新一年贸易额</div>
@@ -221,9 +201,9 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
         <div class="k-sub" id="kpiYoYSub">—</div>
       </div>
       <div class="kpi">
-        <div class="k-label">区间年均增速</div>
-        <div class="k-val" id="kpiCagr">—</div>
-        <div class="k-sub" id="kpiCagrSub">—</div>
+        <div class="k-label">2024 年贸易额</div>
+        <div class="k-val" id="kpiPrev">—</div>
+        <div class="k-sub" id="kpiPrevSub">—</div>
       </div>
       <div class="kpi">
         <div class="k-label">最新一年净重 / 数量</div>
@@ -237,7 +217,7 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
       <div id="rankBars" class="bars"></div>
       <div class="table-wrap">
         <table id="rankTable">
-          <thead><tr><th>#</th><th>国家/地区</th><th>贸易额</th><th>份额</th></tr></thead>
+          <thead><tr><th>#</th><th>国家/地区</th><th>2025 贸易额</th><th>份额</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -270,8 +250,8 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
   </section>
 
   <footer>
-    云山外贸通 · v1.0<br>
-    统计口径：进口按 CIF 计、出口按 FOB 计；HS 到 6 位。
+    云山外贸通 · v1.1<br>
+    统计口径：2024–2025 · 中国 · 金额美元；进口按 CIF 计、出口按 FOB 计。
   </footer>
 </div>
 
@@ -279,62 +259,29 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
 (function(){
   "use strict";
 
-  var COUNTRIES = [
-    [156,'中国'],[344,'中国香港'],[446,'中国澳门'],[842,'美国'],[124,'加拿大'],
-    [826,'英国'],[276,'德国'],[251,'法国'],[380,'意大利'],[724,'西班牙'],
-    [528,'荷兰'],[56,'比利时'],[616,'波兰'],[752,'瑞典'],[579,'挪威'],
-    [757,'瑞士'],[643,'俄罗斯'],[804,'乌克兰'],[392,'日本'],[410,'韩国'],
-    [699,'印度'],[704,'越南'],[764,'泰国'],[360,'印度尼西亚'],[458,'马来西亚'],
-    [702,'新加坡'],[608,'菲律宾'],[36,'澳大利亚'],[554,'新西兰'],[76,'巴西'],
-    [484,'墨西哥'],[32,'阿根廷'],[152,'智利'],[604,'秘鲁'],[170,'哥伦比亚'],
-    [710,'南非'],[566,'尼日利亚'],[818,'埃及'],[792,'土耳其'],[682,'沙特阿拉伯'],
-    [784,'阿联酋'],[376,'以色列'],[586,'巴基斯坦'],[50,'孟加拉国'],[40,'奥地利'],
-    [208,'丹麦'],[246,'芬兰'],[372,'爱尔兰'],[620,'葡萄牙'],[300,'希腊'],
-    [203,'捷克'],[348,'匈牙利'],[642,'罗马尼亚'],[398,'哈萨克斯坦']
-  ];
-
-  var PARTNER_CODES = "4,248,8,12,16,20,24,660,10,28,886,32,51,533,36,40,31,44,48,50,52,112,56,58,84,204,60,64,68,535,70,72,74,80,86,92,76,96,100,837,854,108,132,116,120,124,136,140,148,830,152,156,344,446,162,166,170,174,178,184,188,384,191,192,531,196,203,200,408,278,180,866,720,208,262,212,214,588,218,818,222,226,232,233,748,231,230,234,238,280,242,246,260,251,254,258,583,266,270,268,276,288,292,300,304,308,312,316,320,831,324,624,328,332,334,336,340,348,352,699,356,360,364,368,372,833,376,380,388,392,832,400,398,404,296,412,414,417,418,428,422,426,430,434,438,440,442,450,454,458,462,466,470,584,474,478,480,175,250,484,488,496,499,500,504,508,104,580,516,520,524,528,530,532,540,554,558,562,566,570,574,807,579,578,512,490,582,586,585,591,590,592,598,600,459,604,608,612,616,620,630,634,410,498,868,638,717,642,643,646,647,461,652,654,659,658,662,534,663,666,670,882,674,678,457,682,686,688,891,690,694,698,702,703,705,90,706,710,239,728,711,724,839,144,275,729,736,740,744,752,756,757,760,158,762,835,764,626,768,772,776,780,788,792,795,796,798,800,804,784,826,834,581,840,858,849,850,842,841,810,860,548,862,704,872,876,732,887,890,894,836,716".split(",");
-
+  var OLD_YEAR = 2024;
+  var NEW_YEAR = 2025;
   var $ = function(id){ return document.getElementById(id); };
-  var CACHE_KEY = 'yswm_cache_v1';
+  var CACHE_KEY = 'yswm_comtrade_v2';
   var cache = {};
   try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch(e){ cache = {}; }
+
+  var countries = null;
+  var hsFiles = {};
+  var runSeq = 0;
 
   function saveCache(){
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch(e){}
   }
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 
-  function fillSelect(el, items, first){
-    if(first){
-      var o = document.createElement('option');
-      o.value = first[0]; o.textContent = first[1];
-      el.appendChild(o);
-    }
-    items.forEach(function(it){
-      var op = document.createElement('option');
-      op.value = it[0]; op.textContent = it[1];
-      el.appendChild(op);
+  function escapeHtml(v){
+    return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
 
-  var LAST_YEAR = (new Date().getFullYear() || 2026) - 1;
-
   function init(){
-    fillSelect($('reporter'), COUNTRIES, null);
-    fillSelect($('partner'), COUNTRIES, ['0','全球（World）']);
-    $('reporter').value = '156';
-    $('partner').value = '0';
-
-    for(var y = 2010; y <= LAST_YEAR + 1; y++){
-      var o1 = document.createElement('option'); o1.value = y; o1.textContent = y;
-      $('startYear').appendChild(o1);
-      var o2 = document.createElement('option'); o2.value = y; o2.textContent = y;
-      $('endYear').appendChild(o2);
-    }
-    $('startYear').value = String(LAST_YEAR);
-    $('endYear').value = String(LAST_YEAR);
-
     $('go').addEventListener('click', run);
     $('hs').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ run(); } });
   }
@@ -345,25 +292,48 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
     el.className = 'status' + (cls ? ' ' + cls : '');
   }
 
-  function nameOf(code){
-    if(code === '0') return '全球（World）';
-    for(var i=0;i<COUNTRIES.length;i++){ if(String(COUNTRIES[i][0]) === String(code)) return COUNTRIES[i][1]; }
-    return String(code);
+  function fetchLocalJson(url){
+    return fetch(url, { cache: 'no-store' }).then(function(r){
+      if(!r.ok){
+        var err = new Error('HTTP ' + r.status);
+        err.status = r.status;
+        throw err;
+      }
+      return r.json();
+    });
   }
 
-  function buildUrl(reporter, partner, hs, flow, year){
-    var u = 'https://comtradeapi.un.org/public/v1/preview/C/A/HS';
-    var q = '?reporterCode=' + encodeURIComponent(reporter) +
-      '&period=' + encodeURIComponent(year) +
-      '&partnerCode=' + encodeURIComponent(partner) +
-      '&partner2Code=0' +
-      '&cmdCode=' + encodeURIComponent(hs) +
-      '&flowCode=' + encodeURIComponent(flow) +
-      '&customsCode=C00' +
-      '&motCode=0' +
-      '&maxRecords=500' +
-      '&includeDesc=true';
-    return u + q;
+  function loadCountries(){
+    if(countries !== null) return Promise.resolve(countries);
+    return fetchLocalJson('data/countries.json').then(function(data){
+      countries = Array.isArray(data) ? data : [];
+      return countries;
+    }, function(){
+      countries = [];
+      return countries;
+    });
+  }
+
+  function loadHs(hs4){
+    if(Object.prototype.hasOwnProperty.call(hsFiles, hs4)){
+      return Promise.resolve(hsFiles[hs4]);
+    }
+    return fetchLocalJson('data/hs/' + encodeURIComponent(hs4) + '.json').then(function(data){
+      if(!data || typeof data !== 'object' || Array.isArray(data)){
+        throw new Error('数据格式错误');
+      }
+      hsFiles[hs4] = data;
+      return data;
+    });
+  }
+
+  function countryName(id){
+    var key = String(id);
+    var idx = Number(id);
+    if(countries && isFinite(idx) && countries[idx] !== null && countries[idx] !== undefined && countries[idx] !== ''){
+      return String(countries[idx]);
+    }
+    return '地区 ' + key;
   }
 
   function extractJson(text){
@@ -418,11 +388,24 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
     throw lastErr || new Error('网络错误');
   }
 
-  async function fetchYear(ctx, year){
-    var key = [ctx.reporter, ctx.partner, ctx.hs, ctx.flow, year].join('|');
+  function buildComtradeUrl(cmd, flow, year){
+    return 'https://comtradeapi.un.org/public/v1/preview/C/A/HS' +
+      '?reporterCode=156' +
+      '&period=' + encodeURIComponent(year) +
+      '&partnerCode=0' +
+      '&partner2Code=0' +
+      '&cmdCode=' + encodeURIComponent(cmd) +
+      '&flowCode=' + encodeURIComponent(flow) +
+      '&customsCode=C00' +
+      '&motCode=0' +
+      '&maxRecords=500' +
+      '&includeDesc=true';
+  }
+
+  async function fetchComtradeYear(cmd, flow, year){
+    var key = [cmd, flow, year].join('|');
     if(cache[key]) return { cached: true, data: cache[key] };
-    var url = buildUrl(ctx.reporter, ctx.partner, ctx.hs, ctx.flow, year);
-    var res = await fetchComtrade(url);
+    var res = await fetchComtrade(buildComtradeUrl(cmd, flow, year));
     var rows = (res && Array.isArray(res.data)) ? res.data : [];
     var r = rows[0] || null;
     var out;
@@ -453,51 +436,61 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
     return isFinite(n) ? n : null;
   }
 
-  function partnerNameOf(code, fallback){
-    var n = nameOf(code);
-    return n === String(code) ? (fallback || code) : n;
+  function sumNums(values){
+    var has = false, sum = 0;
+    for(var i = 0; i < values.length; i++){
+      var v = values[i];
+      if(typeof v === 'number' && isFinite(v)){ has = true; sum += v; }
+    }
+    return has ? sum : null;
   }
 
-  function buildRankUrl(reporter, flow, hs, year){
-    var u = 'https://comtradeapi.un.org/public/v1/preview/C/A/HS';
-    return u + '?reporterCode=' + encodeURIComponent(reporter) +
-      '&period=' + encodeURIComponent(year) +
-      '&partnerCode=' + encodeURIComponent(PARTNER_CODES.join(',')) +
-      '&partner2Code=0' +
-      '&cmdCode=' + encodeURIComponent(hs) +
-      '&flowCode=' + encodeURIComponent(flow) +
-      '&customsCode=C00' +
-      '&motCode=0' +
-      '&maxRecords=500' +
-      '&includeDesc=true';
-  }
-
-  async function fetchRanking(ctx, year){
-    var key = 'rank|' + ctx.reporter + '|' + ctx.flow + '|' + ctx.hs + '|' + year;
-    if(cache[key]) return cache[key];
-    var res = await fetchComtrade(buildRankUrl(ctx.reporter, ctx.flow, ctx.hs, year));
-    var rows = (res && Array.isArray(res.data)) ? res.data : [];
-    var out = [];
-    rows.forEach(function(r){
-      var code = String(r.partnerCode);
-      if(code === '0' || code === String(ctx.reporter)) return;
-      var v = Number(r.primaryValue);
-      if(!isFinite(v) || v <= 0) return;
-      out.push({ code: code, name: r.partnerDesc || code, value: v });
+  function aggregate(records, flow){
+    var keys = Object.keys(records);
+    var newValues = [];
+    var oldValues = [];
+    var byCountry = {};
+    keys.forEach(function(k){
+      var rec = records[k];
+      if(!rec || typeof rec !== 'object') return;
+      var amounts = flow === 'X' ? rec.e : rec.i;
+      var partners = flow === 'X' ? rec.ed : rec.io;
+      if(Array.isArray(amounts)){
+        newValues.push(num(amounts[0]));
+        oldValues.push(num(amounts[1]));
+      }
+      if(Array.isArray(partners)){
+        partners.forEach(function(p){
+          if(!Array.isArray(p) || p.length < 2) return;
+          var id = String(p[0]);
+          var entry = byCountry[id];
+          if(!entry){ entry = byCountry[id] = { code: id, newValues: [], oldValues: [] }; }
+          entry.newValues.push(num(p[1]));
+          entry.oldValues.push(num(p[2]));
+        });
+      }
     });
-    out.sort(function(a,b){ return b.value - a.value; });
-    cache[key] = out;
-    saveCache();
-    return out;
+    var ranking = [];
+    Object.keys(byCountry).forEach(function(id){
+      var entry = byCountry[id];
+      var value = sumNums(entry.newValues);
+      if(value !== null && value > 0){
+        ranking.push({ code: entry.code, value: value, prev: sumNums(entry.oldValues) });
+      }
+    });
+    ranking.sort(function(a, b){ return b.value - a.value; });
+    return {
+      totalNew: sumNums(newValues),
+      totalOld: sumNums(oldValues),
+      ranking: ranking
+    };
   }
 
-  function renderRanking(ctx, year, rows){
+  function renderRanking(ctx, totalNew, rows){
     var panel = $('rankPanel');
     if(!rows || !rows.length){ panel.hidden = true; return; }
-    var total = 0;
-    rows.forEach(function(r){ total += r.value; });
     var word = ctx.flow === 'X' ? '出口市场' : '进口来源地';
-    $('rankTitle').textContent = year + ' 年 · ' + ctx.reporterName + ' ' + word + '排行（按伙伴国）';
+    $('rankTitle').textContent = NEW_YEAR + ' 年 · 中国 ' + word + '排行（按国家/地区）';
     var top = rows.slice(0, 12);
     var maxv = top[0].value || 1;
     var bh = '';
@@ -505,7 +498,7 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
       var w = Math.max(2, Math.round(r.value / maxv * 100));
       bh += '<div class="bar-row">' +
         '<span class="bar-rank">' + (i+1) + '</span>' +
-        '<span class="bar-name">' + partnerNameOf(r.code, r.name) + '</span>' +
+        '<span class="bar-name">' + escapeHtml(countryName(r.code)) + '</span>' +
         '<div class="bar-track"><div class="bar-fill" style="width:' + w + '%"></div></div>' +
         '<span class="bar-val">' + usdShort(r.value) + '</span>' +
         '</div>';
@@ -513,12 +506,14 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
     $('rankBars').innerHTML = bh;
     var tb = '';
     rows.slice(0, 20).forEach(function(r, i){
-      tb += '<tr><td>' + (i+1) + '</td><td class="num" style="text-align:left">' + partnerNameOf(r.code, r.name) + '</td>' +
+      var share = (totalNew !== null && totalNew > 0) ? (r.value / totalNew * 100).toFixed(1) + '%' : '—';
+      tb += '<tr><td>' + (i+1) + '</td><td class="num" style="text-align:left">' + escapeHtml(countryName(r.code)) + '</td>' +
         '<td class="num">' + usdShort(r.value) + ' 美元</td>' +
-        '<td class="num">' + (total > 0 ? (r.value / total * 100).toFixed(1) + '%' : '—') + '</td></tr>';
+        '<td class="num">' + share + '</td></tr>';
     });
     $('rankTable').querySelector('tbody').innerHTML = tb;
-    $('rankHint').textContent = '共 ' + rows.length + ' 个国家/地区有数据（按报告国' + ctx.flowName + '额降序，份额按有数据伙伴合计）';
+    $('rankHint').textContent = '共 ' + rows.length + ' 个国家/地区有 2025 年数据（按中国' + ctx.flowName +
+      '额降序，份额按 2025 年总' + ctx.flowName + '额）';
     panel.hidden = false;
   }
 
@@ -554,7 +549,7 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
   function renderChart(rows){
     var valid = rows.filter(function(r){ return r && !r.empty && r.value !== null && !r.error; });
     var box = $('chart');
-    if(!valid.length){ box.innerHTML = '<div class="empty">没有可用的数据，换个年份或国家试试</div>'; return; }
+    if(!valid.length){ box.innerHTML = '<div class="empty">暂无 2024–2025 年的贸易额数据</div>'; return; }
     var W = 360, H = 226, L = 44, R = 14, T = 16, B = 30;
     var iw = W - L - R, ih = H - T - B;
     var vals = valid.map(function(r){ return r.value; });
@@ -587,196 +582,236 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
   function renderTable(rows){
     var tbody = document.querySelector('#dataTable tbody');
     var html = '';
-    rows.forEach(function(r){
-      if(!r || r.error){
-        html += '<tr><td>' + (r && r.year) + '</td><td colspan="4" class="flag">取数失败</td></tr>';
-        return;
+    rows.forEach(function(row){
+      var value = (row.value === null) ? '—' : usdShort(row.value) + ' 美元';
+      var ct = row.ct || { state: 'loading' };
+      var qty = '—', netWgt = '—', flag = '—';
+      if(ct.state === 'loading'){
+        qty = '…'; netWgt = '…'; flag = '获取中…';
+      } else if(ct.state === 'ok'){
+        qty = numShort(ct.data.qty);
+        netWgt = numShort(ct.data.netWgt);
+        flag = rowFlag(ct.data);
+      } else if(ct.state === 'empty'){
+        flag = '无数据';
+      } else if(ct.state === 'error'){
+        flag = '取数失败';
       }
-      if(r.empty){
-        html += '<tr><td>' + r.year + '</td><td colspan="4" class="flag">无数据</td></tr>';
-        return;
-      }
-      html += '<tr><td>' + r.year + '</td><td class="num">' + usdShort(r.value) + ' 美元</td>' +
-        '<td class="num">' + numShort(r.qty) + '</td>' +
-        '<td class="num">' + numShort(r.netWgt) + '</td>' +
-        '<td class="flag">' + rowFlag(r) + '</td></tr>';
+      html += '<tr><td>' + row.year + '</td><td class="num">' + value + '</td>' +
+        '<td class="num">' + qty + '</td>' +
+        '<td class="num">' + netWgt + '</td>' +
+        '<td class="flag">' + flag + '</td></tr>';
     });
     tbody.innerHTML = html;
   }
 
-  function prevLast(valid){
-    return valid.length > 1 ? valid[valid.length-2] : null;
-  }
+  function renderKpis(ctx, agg){
+    $('kpiValue').textContent = agg.totalNew === null ? '—' : usdShort(agg.totalNew) + ' 美元';
+    $('kpiValueSub').textContent = NEW_YEAR + ' 年 · 中国 ' + ctx.flowName;
 
-  function renderKpis(ctx, rows, prevData){
-    var valid = rows.filter(function(r){ return r && !r.empty && r.value !== null && !r.error; });
-    if(!valid.length){
-      ['kpiValue','kpiYoY','kpiCagr','kpiWgt'].forEach(function(id){ $(id).textContent = '—'; });
-      ['kpiValueSub','kpiYoYSub','kpiCagrSub','kpiWgtSub'].forEach(function(id){ $(id).textContent = '无数据'; });
-      return;
-    }
-    var last = valid[valid.length-1];
-    var prev = valid.length > 1 ? valid[valid.length-2] : ((prevData && !prevData.empty && prevData.value !== null && !prevData.error) ? prevData : null);
-    $('kpiValue').textContent = usdShort(last.value) + ' 美元';
-    $('kpiValueSub').textContent = last.year + ' 年 · ' + ctx.reporterName + ' ' + ctx.flowName;
-
-    if(prev && prev.value > 0){
-      var yoy = (last.value / prev.value - 1) * 100;
+    if(agg.totalNew !== null && agg.totalOld !== null && agg.totalOld > 0){
+      var yoy = (agg.totalNew / agg.totalOld - 1) * 100;
       $('kpiYoY').textContent = pct(yoy);
       $('kpiYoY').className = 'k-val ' + (yoy >= 0 ? 'cyan' : 'red');
-      $('kpiYoYSub').textContent = prev.year + ' → ' + last.year;
+      $('kpiYoYSub').textContent = OLD_YEAR + ' → ' + NEW_YEAR;
     } else {
       $('kpiYoY').textContent = '—';
-      $('kpiYoYSub').textContent = '缺上一年数据';
+      $('kpiYoY').className = 'k-val';
+      $('kpiYoYSub').textContent = (agg.totalOld === null || agg.totalOld <= 0)
+        ? '缺 ' + OLD_YEAR + ' 年数据' : '缺 ' + NEW_YEAR + ' 年数据';
     }
 
-    var first = valid[0];
-    if(valid.length > 1 && first.value > 0){
-      var yearsSpan = last.year - first.year;
-      var cagr = (Math.pow(last.value / first.value, 1 / yearsSpan) - 1) * 100;
-      $('kpiCagr').textContent = pct(cagr);
-      $('kpiCagrSub').textContent = first.year + '–' + last.year + '（' + yearsSpan + ' 年）';
-    } else {
-      $('kpiCagr').textContent = '—';
-      $('kpiCagrSub').textContent = '数据不足';
-    }
+    $('kpiPrev').textContent = agg.totalOld === null ? '—' : usdShort(agg.totalOld) + ' 美元';
+    $('kpiPrevSub').textContent = OLD_YEAR + ' 年 · 中国 ' + ctx.flowName;
 
-    if(last.netWgt !== null){
-      $('kpiWgt').textContent = numShort(last.netWgt) + ' kg';
-    } else if(last.qty !== null){
-      $('kpiWgt').textContent = numShort(last.qty);
+    $('kpiWgt').textContent = '—';
+    $('kpiWgtSub').textContent = NEW_YEAR + ' 年 · 获取中…';
+  }
+
+  function renderComtradeKpi(data){
+    if(!data || data.error || data.empty){
+      $('kpiWgt').textContent = '—';
+      $('kpiWgtSub').textContent = NEW_YEAR + ' 年 · ' + (data && data.error ? '取数失败' : '无数据');
+      return;
+    }
+    if(data.netWgt !== null && data.netWgt !== undefined){
+      $('kpiWgt').textContent = numShort(data.netWgt) + ' kg';
+    } else if(data.qty !== null && data.qty !== undefined){
+      $('kpiWgt').textContent = numShort(data.qty);
     } else {
       $('kpiWgt').textContent = '—';
     }
-    $('kpiWgtSub').textContent = last.year + ' 年' + (last.isNetWgtEstimated || last.isQtyEstimated ? '（含估算）' : '');
+    var estimated = data.isNetWgtEstimated === true || data.isQtyEstimated === true;
+    $('kpiWgtSub').textContent = NEW_YEAR + ' 年' + (estimated ? '（含估算）' : '');
   }
 
-  function buildConclusion(ctx, rows, rank, prevData){
-    var valid = rows.filter(function(r){ return r && !r.empty && r.value !== null && !r.error; });
-    if(!valid.length){
-      return '没有查到 <b>' + ctx.reporterName + '</b> 在 ' + ctx.from + '–' + ctx.to + ' 年 ' +
-        ctx.flowName + ' <b>HS ' + ctx.hs + '</b> 的记录。可能原因：该国未上报这个编码、年份太新还没发布，或这一组合确实没有贸易。可以换年份、换伙伴国（或把伙伴国设为「全球」）再试。';
+  function buildConclusion(ctx, agg, ctByYear){
+    var escHs = escapeHtml(ctx.hs);
+    var totalNew = agg.totalNew;
+    var totalOld = agg.totalOld;
+    if(totalNew === null && totalOld === null){
+      return '没有查到 <b>中国</b> ' + OLD_YEAR + '–' + NEW_YEAR + ' 年 ' + ctx.flowName +
+        ' <b>HS ' + escHs + '</b> 的贸易记录。可能是这一编码没有贸易，或细分商品暂无记录。';
     }
-    var first = valid[0], last = valid[valid.length-1];
-    var t = '';
-    if(valid.length === 1){
-      t += last.year + ' 年，<b>' + ctx.reporterName + '</b> 对 <b>' + ctx.partnerName +
-        '</b> 的 HS <b>' + ctx.hs + '</b> ' + ctx.flowName + '额为 <b>' + usdShort(last.value) + ' 美元</b>。';
-      if(prevData && !prevData.empty && prevData.value !== null && prevData.value > 0 && !prevData.error){
-        t += ' 同比 ' + pct((last.value / prevData.value - 1) * 100) + '。';
+    var text = '';
+    if(totalNew !== null){
+      text += NEW_YEAR + ' 年，中国 HS <b>' + escHs + '</b> 的' + ctx.flowName + '额为 <b>' + usdShort(totalNew) + ' 美元</b>。';
+      if(totalOld !== null && totalOld > 0){
+        var yoy = (totalNew / totalOld - 1) * 100;
+        text += ' 相比 ' + OLD_YEAR + ' 年的 ' + usdShort(totalOld) + ' 美元，' +
+          (yoy >= 0 ? '增长' : '下降') + ' <b>' + Math.abs(yoy).toFixed(1) + '%</b>。';
+      } else {
+        text += ' ' + OLD_YEAR + ' 年数据缺失或为 0，暂不计算同比。';
       }
     } else {
-      var chg = (first.value > 0) ? (last.value / first.value - 1) * 100 : null;
-      var hi = valid.reduce(function(a,b){ return b.value > a.value ? b : a; });
-      var lo = valid.reduce(function(a,b){ return b.value < a.value ? b : a; });
-      t += ctx.from + '–' + ctx.to + ' 年间，<b>' + ctx.reporterName + '</b> 对 <b>' + ctx.partnerName +
-        '</b> 的 HS <b>' + ctx.hs + '</b> ' + ctx.flowName + '额';
-      if(chg !== null){
-        t += '从 ' + first.year + ' 年的 <b>' + usdShort(first.value) + ' 美元</b> 变为 ' + last.year +
-          ' 年的 <b>' + usdShort(last.value) + ' 美元</b>，整体' + (chg >= 0 ? '增长' : '下降') +
-          ' <b>' + Math.abs(chg).toFixed(1) + '%</b>（年均' + pct((Math.pow(last.value / first.value, 1 / Math.max(1, last.year - first.year)) - 1) * 100) + '）。';
-      } else {
-        t += '最新一年为 <b>' + usdShort(last.value) + ' 美元</b>。';
-      }
-      t += ' 最高在 <b>' + hi.year + '</b> 年（' + usdShort(hi.value) + ' 美元），最低在 <b>' + lo.year + '</b> 年（' + usdShort(lo.value) + ' 美元）。';
-      var pl = prevLast(valid);
-      if(pl && pl.value > 0){
-        t += ' 最新一年（' + last.year + '）同比 ' + pct((last.value / pl.value - 1) * 100) + '。';
-      }
+      text += NEW_YEAR + ' 年暂无数据；' + OLD_YEAR + ' 年' + ctx.flowName + '额为 <b>' +
+        usdShort(totalOld) + ' 美元</b>。';
     }
-    if(valid.some(function(r){ return r.isQtyEstimated || r.isNetWgtEstimated; })){
-      t += ' <span style="color:var(--amber)">部分年份带有估算标记（数量/重量为 UN 估算值）。</span>';
-    }
-    if(rank && rank.length){
-      var total = 0;
-      rank.forEach(function(r){ total += r.value; });
-      var top3 = rank.slice(0, 3).map(function(r, i){
-        return (i+1) + '. ' + partnerNameOf(r.code, r.name) + ' ' + usdShort(r.value) + ' 美元（' + (r.value / total * 100).toFixed(1) + '%）';
+    if(totalNew !== null && agg.ranking.length){
+      var top3 = agg.ranking.slice(0, 3).map(function(r, i){
+        var share = totalNew > 0 ? '（' + (r.value / totalNew * 100).toFixed(1) + '%）' : '';
+        return (i+1) + '. ' + escapeHtml(countryName(r.code)) + ' ' + usdShort(r.value) + ' 美元' + share;
       }).join('；');
-      t += ' 主要' + ctx.flowName + '市场（前 3）：' + top3 + '。';
+      text += ' 主要' + (ctx.flow === 'X' ? '出口市场' : '进口来源地') + '（前 3）：' + top3 + '。';
     }
-    t += ' 以上是宏观统计口径，不含具体企业名单。';
-    return t;
+    var hasEstimate = false;
+    Object.keys(ctByYear || {}).forEach(function(year){
+      var d = ctByYear[year];
+      if(d && !d.error && !d.empty && (d.isQtyEstimated === true || d.isNetWgtEstimated === true)) hasEstimate = true;
+    });
+    if(hasEstimate){
+      text += ' <span style="color:var(--amber)">部分年份的净重 / 数量为估算值，请谨慎引用。</span>';
+    }
+    text += ' 以上为宏观统计口径，不含具体企业名单。';
+    return text;
+  }
+
+  function setMatchInfo(ctx, keys, records){
+    var names = [];
+    keys.forEach(function(k){
+      var n = records[k] && records[k].n;
+      if(n){
+        n = String(n);
+        if(names.indexOf(n) === -1) names.push(n);
+      }
+    });
+    var text = 'HS ' + ctx.hs + ' · ' + ctx.flowName + ' · ' + OLD_YEAR + '–' + NEW_YEAR +
+      ' · 匹配 ' + keys.length + ' 个 8 位编码';
+    if(names.length){
+      text += '｜商品：' + names.slice(0, 3).join('；') + (names.length > 3 ? ' 等' : '');
+    }
+    $('matchInfo').textContent = text;
   }
 
   async function run(){
     var hs = $('hs').value.trim();
-    if(!/^\d{4,6}$/.test(hs)){
-      setStatus('HS 编码要输 4–6 位数字，例如 961700。', 'err');
+    if(!/^\d{4,8}$/.test(hs)){
+      setStatus('HS 编码要输 4–8 位数字，例如 961700 或 96170090。', 'err');
+      $('result').hidden = true;
       return;
     }
-    var reporter = $('reporter').value;
-    var partner = $('partner').value;
-    var flow = $('flow').value;
-    var y1 = parseInt($('startYear').value, 10);
-    var y2 = parseInt($('endYear').value, 10);
-    if(y1 > y2){ setStatus('起始年不能大于结束年。', 'err'); return; }
-
+    var flow = $('flow').value === 'M' ? 'M' : 'X';
     var ctx = {
-      hs: hs, reporter: reporter, partner: partner, flow: flow,
-      from: y1, to: y2,
-      reporterName: nameOf(reporter),
-      partnerName: nameOf(partner),
-      flowName: (flow === 'X' ? '出口' : '进口')
+      hs: hs,
+      hs4: hs.slice(0, 4),
+      flow: flow,
+      flowName: flow === 'X' ? '出口' : '进口'
     };
+    var seq = ++runSeq;
 
     $('go').disabled = true;
     $('result').hidden = true;
-    setStatus('准备查询…', '');
+    setStatus('正在查询…', '');
 
-    var years = [];
-    for(var y = y1; y <= y2; y++) years.push(y);
-    var rows = [];
-    var failed = 0;
-    for(var i = 0; i < years.length; i++){
-      setStatus('正在取 ' + years[i] + ' 年数据（' + (i+1) + '/' + years.length + '）…', '');
-      try{
-        var r = await fetchYear(ctx, years[i]);
-        rows.push(r.data);
-        if(!r.cached) await sleep(1100);
-      }catch(e){
-        rows.push({ year: years[i], error: true });
-        failed++;
-        await sleep(900);
-      }
-    }
-
-    var prevData = null;
-    if(y1 === y2){
-      try{
-        var pr = await fetchYear(ctx, y1 - 1);
-        prevData = pr.data;
-      }catch(e){
-        prevData = null;
-      }
-    }
-
-    var validRows = rows.filter(function(r){ return r && !r.empty && r.value !== null && !r.error; });
-    var rankYear = validRows.length ? validRows[validRows.length-1].year : y2;
-    var rankRows = null;
+    var countriesPromise = loadCountries();
+    var file;
     try{
-      setStatus('正在拉取 ' + rankYear + ' 年全球市场排行…', '');
-      rankRows = await fetchRanking(ctx, rankYear);
+      file = await loadHs(ctx.hs4);
     }catch(e){
-      rankRows = null;
+      if(seq !== runSeq) return;
+      $('go').disabled = false;
+      if(e && e.status === 404){
+        setStatus('本地库暂无 HS ' + ctx.hs4 + ' 开头的编码数据，请确认输入是否正确。', 'err');
+      } else {
+        setStatus('读取本地数据失败，请稍后重试。', 'err');
+      }
+      return;
+    }
+    await countriesPromise;
+    if(seq !== runSeq) return;
+
+    var keys = Object.keys(file).filter(function(k){ return k.indexOf(hs) === 0; }).sort();
+    if(!keys.length){
+      $('go').disabled = false;
+      setStatus('没有找到以 ' + hs + ' 开头的 HS 编码，请确认输入是否正确。', 'err');
+      return;
     }
 
-    renderKpis(ctx, rows, prevData);
-    renderChart(rows);
-    renderTable(rows);
-    renderRanking(ctx, rankYear, rankRows);
-    $('conclusion').innerHTML = buildConclusion(ctx, rows, rankRows, prevData);
+    var records = {};
+    keys.forEach(function(k){ records[k] = file[k]; });
+    var agg = aggregate(records, flow);
+    var tableRows = [
+      { year: OLD_YEAR, value: agg.totalOld, ct: { state: 'loading' } },
+      { year: NEW_YEAR, value: agg.totalNew, ct: { state: 'loading' } }
+    ];
+    var ctByYear = {};
+
+    setMatchInfo(ctx, keys, records);
+    renderKpis(ctx, agg);
+    renderChart([
+      { year: OLD_YEAR, value: agg.totalOld },
+      { year: NEW_YEAR, value: agg.totalNew }
+    ]);
+    renderTable(tableRows);
+    renderRanking(ctx, agg.totalNew, agg.ranking);
+    $('conclusion').innerHTML = buildConclusion(ctx, agg, ctByYear);
     $('result').hidden = false;
 
-    var okCount = rows.filter(function(r){ return r && !r.empty && !r.error; }).length;
-    if(failed > 0){
-      setStatus('查询完成，但有 ' + failed + ' 年取数失败（可再点一次查询重试）。', 'err');
-    } else if(okCount === 0){
-      setStatus('查询完成，没有查到这个组合的数据。', 'err');
+    if(agg.totalNew !== null || agg.totalOld !== null || agg.ranking.length){
+      setStatus('查询完成：中国 · ' + ctx.flowName + ' · HS ' + hs + ' · ' + OLD_YEAR + '–' + NEW_YEAR, 'ok');
     } else {
-      setStatus('查询完成：' + ctx.reporterName + ' · ' + ctx.flowName + ' · HS ' + hs + ' · ' + y1 + '–' + y2, 'ok');
+      setStatus('HS ' + hs + ' 在 ' + OLD_YEAR + '–' + NEW_YEAR + ' 年暂无贸易记录。', 'err');
     }
     $('go').disabled = false;
+
+    // 净重 / 数量是唯一走外部接口的字段，取不到不影响其它结果展示。
+    var cmd = hs.slice(0, 6);
+    (async function(){
+      try{
+        var rNew = await fetchComtradeYear(cmd, flow, NEW_YEAR);
+        if(seq !== runSeq) return;
+        var dNew = rNew.data;
+        ctByYear[NEW_YEAR] = dNew;
+        tableRows[1].ct = dNew.empty ? { state: 'empty' } : { state: 'ok', data: dNew };
+        renderTable(tableRows);
+        renderComtradeKpi(dNew);
+        $('conclusion').innerHTML = buildConclusion(ctx, agg, ctByYear);
+        if(!rNew.cached) await sleep(1100);
+      }catch(e){
+        if(seq !== runSeq) return;
+        ctByYear[NEW_YEAR] = { error: true };
+        tableRows[1].ct = { state: 'error' };
+        renderTable(tableRows);
+        renderComtradeKpi({ error: true });
+        $('conclusion').innerHTML = buildConclusion(ctx, agg, ctByYear);
+      }
+      if(seq !== runSeq) return;
+      try{
+        var rOld = await fetchComtradeYear(cmd, flow, OLD_YEAR);
+        if(seq !== runSeq) return;
+        var dOld = rOld.data;
+        ctByYear[OLD_YEAR] = dOld;
+        tableRows[0].ct = dOld.empty ? { state: 'empty' } : { state: 'ok', data: dOld };
+        renderTable(tableRows);
+        $('conclusion').innerHTML = buildConclusion(ctx, agg, ctByYear);
+      }catch(e){
+        if(seq !== runSeq) return;
+        ctByYear[OLD_YEAR] = { error: true };
+        tableRows[0].ct = { state: 'error' };
+        renderTable(tableRows);
+        $('conclusion').innerHTML = buildConclusion(ctx, agg, ctByYear);
+      }
+    })();
   }
 
   init();
