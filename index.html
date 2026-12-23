@@ -154,7 +154,6 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
         <p class="sub">YUNSHAN TRADE INSIGHT · HS CODE</p>
       </div>
     </div>
-    <div class="badge">数据源 · UN Comtrade</div>
   </header>
 
   <section class="panel">
@@ -197,10 +196,6 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
         </div>
       </div>
     </details>
-    <div class="chips">
-      <span>示例：</span>
-      <button class="chip" type="button" id="chip1">961700 真空保温容器 · 中国 → 全球 · 出口</button>
-    </div>
   </section>
 
   <div id="status" class="status" role="status" aria-live="polite"></div>
@@ -249,13 +244,13 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
     <div class="conclusion" id="conclusion"></div>
 
     <p class="note">
-      数据来自 UN Comtrade 公共预览接口（经公共跨域中转获取）。统计值为各国海关上报的汇总数，含估算与修订；
+      统计值为各国海关上报的汇总数，含估算与修订；
       带「估算」标记的年份请谨慎引用，仅作趋势参考，不含企业名称与提单明细。
     </p>
   </section>
 
   <footer>
-    云山外贸通 · v1.0 · 数据来源 UN Comtrade（公共预览 API）<br>
+    云山外贸通 · v1.0<br>
     统计口径：进口按 CIF 计、出口按 FOB 计；HS 到 6 位。
   </footer>
 </div>
@@ -320,15 +315,6 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
 
     $('go').addEventListener('click', run);
     $('hs').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ run(); } });
-    $('chip1').addEventListener('click', function(){
-      $('hs').value = '961700';
-      $('reporter').value = '156';
-      $('partner').value = '0';
-      $('flow').value = 'X';
-      $('startYear').value = String(LAST_YEAR - 4);
-      $('endYear').value = String(LAST_YEAR);
-      run();
-    });
   }
 
   function setStatus(text, cls){
@@ -368,21 +354,33 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
     throw new Error('返回不是 JSON');
   }
 
+  function fetchTimeout(url, ms){
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, ms);
+    return fetch(url, { cache: 'no-store', signal: ctrl.signal }).then(function(r){
+      clearTimeout(timer);
+      return r;
+    }, function(e){
+      clearTimeout(timer);
+      throw e;
+    });
+  }
+
   async function fetchComtrade(url){
     var lastErr = null;
     var enc = encodeURIComponent(url);
     var proxies = [
+      { u: 'https://r.jina.ai/' + url, parse: extractJson },
       { u: 'https://api.allorigins.win/get?url=' + enc, parse: function(t){
           var o = JSON.parse(t);
           return (o && typeof o.contents === 'string') ? JSON.parse(o.contents) : o;
         } },
-      { u: 'https://api.allorigins.win/raw?url=' + enc, parse: function(t){ return JSON.parse(t); } },
-      { u: 'https://r.jina.ai/' + url, parse: extractJson }
+      { u: 'https://api.allorigins.win/raw?url=' + enc, parse: function(t){ return JSON.parse(t); } }
     ];
     for(var attempt = 0; attempt < 3; attempt++){
       for(var p = 0; p < proxies.length; p++){
         try{
-          var r = await fetch(proxies[p].u, { cache: 'no-store' });
+          var r = await fetchTimeout(proxies[p].u, 9000);
           if(!r.ok){ throw new Error('HTTP ' + r.status); }
           var txt = await r.text();
           var obj = proxies[p].parse(txt);
