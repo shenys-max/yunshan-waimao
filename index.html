@@ -337,12 +337,6 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
   var planText = '';
   var planBusy = false;
   var LEAD_ENDPOINT = 'https://yswm-leads.syz110120.workers.dev';
-  var adminKey = '';
-  try{
-    var um = (location.hash || '').match(/^#unlock=(.+)$/);
-    if(um){ localStorage.setItem('yswm_admin_key', decodeURIComponent(um[1])); history.replaceState(null, '', location.pathname + location.search); }
-  }catch(e){}
-  try{ adminKey = localStorage.getItem('yswm_admin_key') || ''; }catch(e){ adminKey = ''; }
 
   function saveCache(){
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch(e){}
@@ -968,7 +962,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     }catch(e){ return 0; }
   }
   function quotaBlocked(){
-    return !adminKey && quotaUsed() >= QUOTA_LIMIT;
+    return quotaUsed() >= QUOTA_LIMIT;
   }
 
   function resetPlan(){
@@ -1179,7 +1173,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       if(!text.trim()) throw new Error('empty');
       if(planState !== st) return;
       planText = text.trim();
-      if(!adminKey) quotaAdd();
+      quotaAdd();
       out.innerHTML = mdPlan(planText) +
         '<div class="plan-actions"><button type="button" class="plan-copy" id="planCopy">复制方案</button>' +
         '<button type="button" class="plan-copy" id="planAgain">重新生成</button></div>' +
