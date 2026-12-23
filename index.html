@@ -340,22 +340,34 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
     return u + q;
   }
 
+  function extractJson(text){
+    try { return JSON.parse(text); } catch(e){}
+    var i = text.indexOf('{');
+    var j = text.lastIndexOf('}');
+    if(i >= 0 && j > i){
+      try { return JSON.parse(text.slice(i, j + 1)); } catch(e){}
+    }
+    throw new Error('返回不是 JSON');
+  }
+
   async function fetchComtrade(url){
     var lastErr = null;
+    var enc = encodeURIComponent(url);
     var proxies = [
-      'https://api.allorigins.win/get?url=' + encodeURIComponent(url),
-      'https://api.allorigins.win/raw?url=' + encodeURIComponent(url)
+      { u: 'https://api.allorigins.win/get?url=' + enc, parse: function(t){
+          var o = JSON.parse(t);
+          return (o && typeof o.contents === 'string') ? JSON.parse(o.contents) : o;
+        } },
+      { u: 'https://api.allorigins.win/raw?url=' + enc, parse: function(t){ return JSON.parse(t); } },
+      { u: 'https://r.jina.ai/' + url, parse: extractJson }
     ];
     for(var attempt = 0; attempt < 3; attempt++){
       for(var p = 0; p < proxies.length; p++){
         try{
-          var r = await fetch(proxies[p], { cache: 'no-store' });
+          var r = await fetch(proxies[p].u, { cache: 'no-store' });
           if(!r.ok){ throw new Error('HTTP ' + r.status); }
           var txt = await r.text();
-          var obj = JSON.parse(txt);
-          if(obj && typeof obj.contents === 'string'){
-            obj = JSON.parse(obj.contents);
-          }
+          var obj = proxies[p].parse(txt);
           if(obj && obj.statusCode === 429){ lastErr = new Error('UN Comtrade 限流（429）'); continue; }
           if(obj && obj.error && !obj.data){ lastErr = new Error(String(obj.error)); continue; }
           return obj;
@@ -363,7 +375,7 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
           lastErr = e;
         }
       }
-      await sleep(1600);
+      await sleep(1400);
     }
     throw lastErr || new Error('网络错误');
   }

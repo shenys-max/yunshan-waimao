@@ -15,7 +15,7 @@
 ## 数据说明
 
 - 数据源：UN Comtrade 公共预览 API（免费、无需 API Key）
-- 由于浏览器跨域限制，经公共 CORS 中转（api.allorigins.win）获取
+- 由于浏览器跨域限制，经公共 CORS 中转（api.allorigins.win + r.jina.ai 作为备选）获取
 - 统计值为各国海关上报的汇总数，存在估算与修订，仅供趋势参考；不含企业名称与提单明细
 - HS 到 6 位；进口按 CIF 计价、出口按 FOB 计价
 
