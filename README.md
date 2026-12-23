@@ -4,6 +4,8 @@
 
 在线访问：**https://shenys-max.github.io/yunshan-waimao/**
 
+![云山外贸通](screenshot.png)
+
 ## 功能
 
 - 输入 HS 编码（4–6 位）
