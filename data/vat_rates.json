@@ -97,7 +97,7 @@
   },
   "BR": {
     "rate": null,
-    "note": "无单一VAT：联邦PIS/COFINS 9.65%（非累计）+州ICMS 17%-20%+IPI 5%-30%；2026起CBS/IBS过渡；来源：OECD 2026注6；PwC"
+    "note": "无单一VAT：联邦PIS/COFINS-Importação 11.75%（2.1+9.65）+州ICMS 17%-20%+IPI 0%-30%（按NCM）；2026起CBS/IBS过渡；来源：OECD 2026注6；PwC/巴西税制2026"
   },
   "BZ": {
     "rate": 12.5,
@@ -389,7 +389,7 @@
   },
   "VA": {
     "rate": 0,
-    "note": "无VAT；来源：公开税制资料"
+    "note": "无VAT；来源：欧盟关税说明/公开税制"
   },
   "HN": {
     "rate": 15,
@@ -461,7 +461,7 @@
   },
   "KP": {
     "rate": null,
-    "note": "无可靠VAT公开数据；报道称销售税约15%（非VAT）；来源：Trading Economics/公开资料"
+    "note": "无可靠VAT公开数据；报道称销售税约15%（非VAT）；来源：Trading Economics 2026"
   },
   "KR": {
     "rate": 10,
@@ -869,7 +869,7 @@
   },
   "SY": {
     "rate": null,
-    "note": "无正式VAT；消费税/进口税按品类；来源：公开税制资料（2026）"
+    "note": "无正式VAT；消费税/进口税按品类；来源：TaxAtlas 2026"
   },
   "TJ": {
     "rate": 14,
