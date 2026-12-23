@@ -126,6 +126,23 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
 .plan-copy:hover{border-color:var(--accent);color:var(--accent)}
 .plan-note{font-size:12px;color:var(--muted);margin-top:10px}
 
+.plan-form{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.pf-lead{margin:0 0 10px;font-size:13px}
+.pf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pf-cell{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.pf-cell input{height:38px;border:1px solid var(--line);border-radius:4px;padding:0 10px;font-size:14px;color:var(--txt);background:#fff;width:100%}
+.pf-cell input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(36,93,168,.15);outline:none}
+.pf-checks{display:flex;flex-direction:column;gap:6px;margin:10px 0;font-size:13px}
+.pf-checks label{display:flex;align-items:center;gap:6px}
+.pf-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pf-note{font-size:12px;color:var(--muted)}
+.pf-err{color:var(--red);margin-top:8px}
+.admin{margin-top:24px}
+.admin-keyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.admin-keyrow input{height:40px;border:1px solid var(--line);border-radius:4px;padding:0 10px;font-size:14px;width:220px}
+.admin-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.admin-tools .hint{margin:0}
+
 @media (max-width:900px){
   .split{grid-template-columns:minmax(0,1fr)}
 }
@@ -144,6 +161,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
   .contact-qr img{width:64px;height:66px}
   .contact-slogan{font-size:14px}
   .contact-phone{font-size:17px}
+  .pf-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -155,6 +173,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       <a class="nav" href="#about">数据说明</a>
       <a class="nav" href="#plan">方案</a>
       <a class="nav" href="#contact">联系</a>
+      <a class="nav" href="#admin" id="adminLink">后台</a>
     </div>
   </div>
 </header>
@@ -260,7 +279,58 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       </div>
       <button class="plan-btn" id="planBtn" type="button" disabled>一键生成方案</button>
     </div>
+    <form class="plan-form" id="planForm" hidden>
+      <p class="pf-lead">填 3 项、勾 2 项，大约 15 秒。<b>方案会结合你查的这组 HS 数据和企业情况来写。</b></p>
+      <div class="pf-grid">
+        <label class="pf-cell">主营产品
+          <input id="pfProduct" type="text" maxlength="60" placeholder="例如：不锈钢保温杯" autocomplete="off">
+        </label>
+        <label class="pf-cell">企业名称
+          <input id="pfCompany" type="text" maxlength="60" placeholder="公司名称或简称" autocomplete="organization">
+        </label>
+        <label class="pf-cell">联系电话
+          <input id="pfPhone" type="tel" maxlength="20" placeholder="手机号" autocomplete="tel">
+        </label>
+      </div>
+      <div class="pf-checks">
+        <label><input type="checkbox" id="pfSelf"> 有自营外贸（有自己的外贸团队或出口业务）</label>
+        <label><input type="checkbox" id="pfOver"> 年外贸销售额已超过 1000 万元</label>
+      </div>
+      <div class="pf-actions">
+        <button class="plan-btn" id="planSubmit" type="submit">立即免费生成专属方案 →</button>
+        <span class="pf-note">信息只用于生成方案和后续联系，不会公开。</span>
+      </div>
+      <p class="hint pf-err" id="pfErr" hidden></p>
+    </form>
     <div id="planOut" class="plan-out" hidden></div>
+  </section>
+
+  <section class="block admin" id="adminPanel" hidden>
+    <div class="plan-head">
+      <h3 class="block-title">后台 · 运营方案表单</h3>
+      <button class="plan-copy" id="adminClose" type="button">收起</button>
+    </div>
+    <div id="adminLogin">
+      <p class="hint">输入管理码，查看提交过的企业信息和电话。</p>
+      <div class="admin-keyrow">
+        <input id="adminKey" type="password" placeholder="管理码" autocomplete="off">
+        <button class="plan-btn" id="adminGo" type="button">查看</button>
+      </div>
+    </div>
+    <div id="adminListWrap" hidden>
+      <div class="admin-tools">
+        <button class="plan-copy" id="adminRefresh" type="button">刷新</button>
+        <button class="plan-copy" id="adminExport" type="button">导出 CSV</button>
+        <span class="hint" id="adminCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="adminTable">
+          <thead><tr><th>时间</th><th>企业</th><th>主营产品</th><th>电话</th><th>自营外贸</th><th>外贸额&gt;1000万</th><th>HS</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="hint" id="adminMsg"></p>
   </section>
 
   <section class="contact" id="contact">
@@ -298,8 +368,13 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
   var worldNames = null;
   var worldCnByEn = null;
   var planState = null;
+  var planProfile = null;
   var planText = '';
   var planBusy = false;
+  var LEAD_ENDPOINT = 'https://yswm-leads.syz110120.workers.dev';
+  var adminKey = '';
+  try{ adminKey = localStorage.getItem('yswm_admin_key') || ''; }catch(e){ adminKey = ''; }
+  var adminLeads = [];
 
   function saveCache(){
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch(e){}
@@ -316,7 +391,13 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     $('go').addEventListener('click', run);
     $('hs').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ run(); } });
     window.addEventListener('resize', function(){ if(mapChart) mapChart.resize(); });
-    $('planBtn').addEventListener('click', generatePlan);
+    $('planBtn').addEventListener('click', planBtnClick);
+    $('planForm').addEventListener('submit', submitPlanForm);
+    $('adminLink').addEventListener('click', function(e){ e.preventDefault(); openAdmin(); });
+    $('adminGo').addEventListener('click', adminLogin);
+    $('adminRefresh').addEventListener('click', function(){ if(adminKey) loadAdminLeads(adminKey); });
+    $('adminExport').addEventListener('click', exportAdminCsv);
+    $('adminClose').addEventListener('click', function(){ $('adminPanel').hidden = true; });
   }
 
   function setStatus(text, cls){
@@ -862,6 +943,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
   var PLAN_SYSTEM = [
     '你是云山外贸通的资深外贸获客顾问，要给中国工厂老板写一份针对具体产品的《外贸获客运营方案》。说话像做了多年外贸的老手：直接、具体、用大白话，不堆术语，不写空话套话。',
     '只依据本次给出的海关统计数据做判断，年份、金额、同比、国家和占比必须与所给一致；不得编造数据、调研、客户案例或客户名单。没有给出的行业、竞争对手、认证、关税、运费等情况，只能列为「下一步需要核实」，不能当成事实。',
+    '方案要结合给出的企业情况来调整重点：没有自营外贸的，把起步阶段该做的事讲清楚；已有自营外贸、年外贸额超过 1000 万的，直接讲怎么放大和提速。',
     '按下面的二级标题结构输出（Markdown）：',
     '## 一、这组数据说明了什么（两三句话讲清 2025 年规模、同比、市场集中度；下滑不能回避）',
     '## 二、值得重点跟进的 2–3 个市场（每个说清为什么，用数据说话；提醒落地前还要核实准入、认证、竞争）',
@@ -901,15 +983,71 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     var out = $('planOut');
     out.hidden = true;
     out.innerHTML = '';
+    $('planForm').hidden = true;
+    $('pfErr').hidden = true;
+    $('planBtn').hidden = false;
     var hasData = !!(planState && (planState.totalNew !== null || planState.totalOld !== null || planState.ranking.length));
     $('planBtn').disabled = !hasData || planBusy;
     $('planBtn').textContent = '一键生成方案';
     $('planHint').textContent = hasData
-      ? '结合当前 HS 编码的 ' + NEW_YEAR + ' 年' + planState.flowName + '金额、同比和主要市场，生成一份专属外贸获客方案。'
+      ? '免费 · 约 15 秒：填 3 项、勾 2 项，AI 结合这组 HS 数据和企业情况，生成一份专属外贸运营方案。'
       : '当前编码暂无贸易数据，换个 HS 编码后再试。';
   }
 
-  function buildPlanMessages(st){
+  function planBtnClick(){
+    if(planBusy) return;
+    if(planText && planProfile){ generatePlan(planProfile); return; }
+    openPlanForm();
+  }
+
+  function openPlanForm(){
+    var hasData = !!(planState && (planState.totalNew !== null || planState.totalOld !== null || planState.ranking.length));
+    if(!hasData){ $('planHint').textContent = '当前编码暂无贸易数据，换个 HS 编码后再试。'; return; }
+    $('planBtn').hidden = true;
+    $('planForm').hidden = false;
+    $('pfErr').hidden = true;
+    if(planProfile){
+      $('pfCompany').value = planProfile.company;
+      $('pfProduct').value = planProfile.product;
+      $('pfPhone').value = planProfile.phone;
+      $('pfSelf').checked = !!planProfile.selfTrade;
+      $('pfOver').checked = !!planProfile.over10m;
+    }
+    $('pfProduct').focus();
+  }
+
+  function submitPlanForm(e){
+    e.preventDefault();
+    var company = $('pfCompany').value.trim();
+    var product = $('pfProduct').value.trim();
+    var phone = $('pfPhone').value.trim();
+    if(!product){ $('pfErr').textContent = '请填一下主营产品。'; $('pfErr').hidden = false; return; }
+    if(!company){ $('pfErr').textContent = '请填一下企业名称。'; $('pfErr').hidden = false; return; }
+    if(!/^[0-9+\-\s]{6,20}$/.test(phone)){ $('pfErr').textContent = '请填一个能打通的联系电话。'; $('pfErr').hidden = false; return; }
+    $('pfErr').hidden = true;
+    planProfile = {
+      company: company, product: product, phone: phone,
+      selfTrade: $('pfSelf').checked, over10m: $('pfOver').checked
+    };
+    $('planForm').hidden = true;
+    generatePlan(planProfile);
+  }
+
+  function saveLead(st, profile){
+    return fetch(LEAD_ENDPOINT + '/lead', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        company: profile.company, product: profile.product, phone: profile.phone,
+        selfTrade: profile.selfTrade, over10m: profile.over10m,
+        hs: st.hs, flow: st.flow, hsName: (st.names && st.names[0]) || ''
+      })
+    }).then(function(r){
+      return r.json().then(function(j){ return { ok: r.ok && j && j.ok, j: j }; });
+    });
+  }
+
+  function buildPlanMessages(st, profile){
     var lines = [];
     lines.push('产品：HS ' + st.hs + (st.names.length ? '（' + st.names.join('；') + '）' : ''));
     lines.push('数据方向：中国' + st.flowName + (st.flow === 'M' ? '（按原产国）' : '（按目的地）'));
@@ -938,7 +1076,14 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     if(st.flow === 'M'){
       lines.push('说明：以上是中国进口数据。分析市场时请围绕进口来源结构，并说明它对做出口有什么参考价值，不能把进口数据当成出口数据。');
     }
-    var user = lines.join('\n') + '\n\n请为这个产品写一份专属外贸获客运营方案。';
+    if(profile){
+      lines.push('企业情况：');
+      lines.push('- 企业名称：' + profile.company);
+      lines.push('- 主营产品：' + profile.product);
+      lines.push('- 有自营外贸：' + (profile.selfTrade ? '是' : '否'));
+      lines.push('- 年外贸销售额超过 1000 万元：' + (profile.over10m ? '是' : '否'));
+    }
+    var user = lines.join('\n') + '\n\n请结合企业情况，为这个产品写一份专属外贸获客运营方案。';
     return [{ role: 'system', content: PLAN_SYSTEM }, { role: 'user', content: user }];
   }
 
@@ -987,7 +1132,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     }
   }
 
-  async function generatePlan(){
+  async function generatePlan(profile){
     if(planBusy) return;
     var st = planState;
     if(!st || (st.totalNew === null && st.totalOld === null && !st.ranking.length)){
@@ -997,11 +1142,17 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     planBusy = true;
     $('planBtn').disabled = true;
     $('planBtn').textContent = '生成中…';
+    $('planForm').hidden = true;
     $('planHint').textContent = '正在生成方案，大约需要 20–60 秒，请不要离开本页。';
     var out = $('planOut');
     out.hidden = false;
     out.innerHTML = '<p>正在结合当前数据生成方案…</p>';
     try{
+      try{
+        var lr = await saveLead(st, profile);
+        if(lr && lr.ok === false && lr.j && lr.j.error) console.warn('lead save:', lr.j.error);
+      }catch(e){}
+      if(planState !== st) return;
       var res = await fetch(PLAN_ENDPOINT, {
         method: 'POST',
         headers: {
@@ -1010,7 +1161,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
           'cf-aig-metadata': JSON.stringify({ uid: planUid() }),
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ model: PLAN_MODEL, messages: buildPlanMessages(st), stream: false, max_tokens: 2200, temperature: 0.7 })
+        body: JSON.stringify({ model: PLAN_MODEL, messages: buildPlanMessages(st, profile), stream: false, max_tokens: 2200, temperature: 0.7 })
       });
       if(planState !== st) return;
       if(!res.ok) throw new Error('HTTP ' + res.status);
@@ -1024,7 +1175,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
         '<button type="button" class="plan-copy" id="planAgain">重新生成</button></div>' +
         '<p class="plan-note">以上由 AI 结合当前查询数据生成，仅供方向参考；具体服务内容、价格和承诺以双方确认的方案和报价单为准。</p>';
       $('planCopy').addEventListener('click', copyPlanText);
-      $('planAgain').addEventListener('click', function(){ if(!planBusy) generatePlan(); });
+      $('planAgain').addEventListener('click', function(){ if(!planBusy) generatePlan(profile); });
       $('planHint').textContent = '方案已生成，可以直接复制或截图发给工厂老板。';
     }catch(e){
       if(planState !== st) return;
@@ -1034,11 +1185,111 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       planBusy = false;
       if(planState === st){
         $('planBtn').disabled = false;
+        $('planBtn').hidden = false;
         $('planBtn').textContent = planText ? '重新生成' : '一键生成方案';
       } else {
         resetPlan();
       }
     }
+  }
+
+  function adminFetch(key){
+    return fetch(LEAD_ENDPOINT + '/leads', { headers: { 'x-admin-key': key } }).then(function(r){
+      if(r.status === 401) throw new Error('管理码不对');
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  function fmtLeadTime(t){
+    var d = new Date(t);
+    function p(n){ return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function renderAdminLeads(){
+    var tb = '';
+    adminLeads.forEach(function(r){
+      tb += '<tr><td>' + escapeHtml(fmtLeadTime(r.t)) + '</td>' +
+        '<td>' + escapeHtml(r.company || '') + '</td>' +
+        '<td>' + escapeHtml(r.product || '') + '</td>' +
+        '<td>' + escapeHtml(r.phone || '') + '</td>' +
+        '<td>' + (r.selfTrade ? '是' : '否') + '</td>' +
+        '<td>' + (r.over10m ? '是' : '否') + '</td>' +
+        '<td>' + escapeHtml((r.hs || '') + (r.flow === 'M' ? '（进）' : '（出）')) + '</td></tr>';
+    });
+    $('adminTable').querySelector('tbody').innerHTML = tb;
+    $('adminCount').textContent = '共 ' + adminLeads.length + ' 条';
+  }
+
+  function loadAdminLeads(key){
+    $('adminMsg').textContent = '正在读取…';
+    adminFetch(key).then(function(j){
+      adminLeads = (j && j.items) || [];
+      $('adminLogin').hidden = true;
+      $('adminListWrap').hidden = false;
+      $('adminMsg').textContent = '';
+      renderAdminLeads();
+    }, function(e){
+      if(e.message === '管理码不对' && key === adminKey && adminKey){
+        adminKey = '';
+        try{ localStorage.removeItem('yswm_admin_key'); }catch(err){}
+        $('adminLogin').hidden = false;
+        $('adminListWrap').hidden = true;
+      }
+      $('adminMsg').textContent = e.message === '管理码不对' ? '管理码不对，请重新输入。' : '读取失败，请稍后再试。';
+    });
+  }
+
+  function openAdmin(){
+    $('adminPanel').hidden = false;
+    if(adminKey){
+      $('adminLogin').hidden = true;
+      $('adminListWrap').hidden = false;
+      loadAdminLeads(adminKey);
+    } else {
+      $('adminLogin').hidden = false;
+      $('adminListWrap').hidden = true;
+      $('adminMsg').textContent = '';
+    }
+    $('adminPanel').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function adminLogin(){
+    var k = ($('adminKey').value || '').trim();
+    if(!k){ $('adminMsg').textContent = '请输入管理码。'; return; }
+    $('adminMsg').textContent = '正在验证…';
+    adminFetch(k).then(function(j){
+      adminKey = k;
+      try{ localStorage.setItem('yswm_admin_key', k); }catch(err){}
+      adminLeads = (j && j.items) || [];
+      $('adminKey').value = '';
+      $('adminLogin').hidden = true;
+      $('adminListWrap').hidden = false;
+      $('adminMsg').textContent = '';
+      renderAdminLeads();
+    }, function(e){
+      $('adminMsg').textContent = e.message === '管理码不对' ? '管理码不对，请重新输入。' : '读取失败，请稍后再试。';
+    });
+  }
+
+  function exportAdminCsv(){
+    if(!adminLeads.length){ $('adminMsg').textContent = '还没有可导出的记录。'; return; }
+    function cell(v){ return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"'; }
+    var rows = [['时间', '企业名称', '主营产品', '联系电话', '有自营外贸', '年外贸销售额超1000万', 'HS编码', '方向']];
+    adminLeads.forEach(function(r){
+      rows.push([fmtLeadTime(r.t), r.company || '', r.product || '', r.phone || '',
+        r.selfTrade ? '是' : '否', r.over10m ? '是' : '否', r.hs || '', r.flow === 'M' ? '进口' : '出口']);
+    });
+    var csv = '\uFEFF' + rows.map(function(r){ return r.map(cell).join(','); }).join('\r\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'yswm-leads-' + fmtLeadTime(Date.now()).replace(/[-: ]/g, '') + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
   }
 
   async function run(){
