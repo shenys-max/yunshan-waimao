@@ -26,6 +26,7 @@ a:hover{text-decoration:underline}
 .topbar .inner{max-width:1160px;margin:0 auto;height:56px;padding:0 20px;display:flex;align-items:center;justify-content:space-between}
 .brand{font-size:20px;font-weight:600;color:var(--txt)}
 .topbar .nav{font-size:13px;color:var(--muted)}
+.topnav{display:flex;gap:14px}
 .wrap{max-width:1160px;margin:0 auto;padding:28px 20px 56px}
 
 .search{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
@@ -99,6 +100,15 @@ td.flag{color:var(--muted);text-align:left;white-space:normal}
 .note{font-size:12px;color:var(--muted);line-height:1.7;margin:0}
 footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.7}
 
+.contact{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:5px;padding:16px;margin-top:24px}
+.contact-photo{width:64px;height:64px;border-radius:4px;object-fit:cover;flex:0 0 auto}
+.contact-main{flex:1;min-width:0}
+.contact-slogan{font-size:16px;font-weight:600;line-height:1.4}
+.contact-phone{font-size:20px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.contact-phone a{color:var(--accent);text-decoration:none}
+.contact-qr{flex:0 0 auto;text-align:center;font-size:12px;color:var(--muted);line-height:1.4}
+.contact-qr img{display:block;width:72px;height:74px;margin:0 auto 2px}
+
 @media (max-width:900px){
   .split{grid-template-columns:minmax(0,1fr)}
 }
@@ -112,6 +122,11 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
   .go-btn{flex:1 1 auto}
   .k-val{font-size:20px}
   .result-head h2{font-size:18px}
+  .contact{padding:14px;gap:12px}
+  .contact-photo{width:56px;height:56px}
+  .contact-qr img{width:64px;height:66px}
+  .contact-slogan{font-size:14px}
+  .contact-phone{font-size:17px}
 }
 </style>
 </head>
@@ -119,7 +134,10 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
 <header class="topbar">
   <div class="inner">
     <span class="brand">云山外贸通</span>
-    <a class="nav" href="#about">数据说明</a>
+    <div class="topnav">
+      <a class="nav" href="#about">数据说明</a>
+      <a class="nav" href="#contact">联系</a>
+    </div>
   </div>
 </header>
 <div class="wrap">
@@ -214,6 +232,18 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       统计值为海关汇总数，含估算与修订，仅供趋势参考；不含企业名称与提单明细。
       进口按 CIF 计、出口按 FOB 计。
     </p>
+  </section>
+
+  <section class="contact" id="contact">
+    <img class="contact-photo" src="assets/shenyunshan.jpg" alt="沈云山" loading="lazy">
+    <div class="contact-main">
+      <div class="contact-slogan">山东做外贸，就找沈云山</div>
+      <div class="contact-phone"><a href="tel:17507500007">175 0750 0007</a></div>
+    </div>
+    <div class="contact-qr">
+      <a href="assets/wechat-qr.png" target="_blank" rel="noopener"><img src="assets/wechat-qr.png" alt="微信二维码" loading="lazy"></a>
+      微信扫码
+    </div>
   </section>
 
   <footer>云山外贸通 · 2024–2025 年中国海关统计</footer>
