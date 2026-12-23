@@ -137,12 +137,6 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
 .pf-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .pf-note{font-size:12px;color:var(--muted)}
 .pf-err{color:var(--red);margin-top:8px}
-.admin{margin-top:24px}
-.admin-keyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.admin-keyrow input{height:40px;border:1px solid var(--line);border-radius:4px;padding:0 10px;font-size:14px;width:220px}
-.admin-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
-.admin-tools .hint{margin:0}
-
 @media (max-width:900px){
   .split{grid-template-columns:minmax(0,1fr)}
 }
@@ -173,7 +167,6 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       <a class="nav" href="#about">数据说明</a>
       <a class="nav" href="#plan">方案</a>
       <a class="nav" href="#contact">联系</a>
-      <a class="nav" href="#admin" id="adminLink">后台</a>
     </div>
   </div>
 </header>
@@ -305,33 +298,6 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     <div id="planOut" class="plan-out" hidden></div>
   </section>
 
-  <section class="block admin" id="adminPanel" hidden>
-    <div class="plan-head">
-      <h3 class="block-title">后台</h3>
-      <button class="plan-copy" id="adminClose" type="button">收起</button>
-    </div>
-    <div id="adminLogin">
-      <div class="admin-keyrow">
-        <input id="adminKey" type="password" placeholder="请输入管理码" autocomplete="off">
-        <button class="plan-btn" id="adminGo" type="button">确定</button>
-      </div>
-    </div>
-    <div id="adminListWrap" hidden>
-      <div class="admin-tools">
-        <button class="plan-copy" id="adminRefresh" type="button">刷新</button>
-        <button class="plan-copy" id="adminExport" type="button">导出 CSV</button>
-        <span class="hint" id="adminCount"></span>
-      </div>
-      <div class="table-wrap">
-        <table id="adminTable">
-          <thead><tr><th>时间</th><th>企业</th><th>主营产品</th><th>电话</th><th>自营外贸</th><th>外贸额&gt;1000万</th><th>HS</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-    <p class="hint" id="adminMsg"></p>
-  </section>
-
   <section class="contact" id="contact">
     <img class="contact-photo" src="assets/shenyunshan.jpg" alt="沈云山" loading="lazy">
     <div class="contact-main">
@@ -372,8 +338,11 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
   var planBusy = false;
   var LEAD_ENDPOINT = 'https://yswm-leads.syz110120.workers.dev';
   var adminKey = '';
+  try{
+    var um = (location.hash || '').match(/^#unlock=(.+)$/);
+    if(um){ localStorage.setItem('yswm_admin_key', decodeURIComponent(um[1])); history.replaceState(null, '', location.pathname + location.search); }
+  }catch(e){}
   try{ adminKey = localStorage.getItem('yswm_admin_key') || ''; }catch(e){ adminKey = ''; }
-  var adminLeads = [];
 
   function saveCache(){
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch(e){}
@@ -392,11 +361,6 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     window.addEventListener('resize', function(){ if(mapChart) mapChart.resize(); });
     $('planBtn').addEventListener('click', planBtnClick);
     $('planForm').addEventListener('submit', submitPlanForm);
-    $('adminLink').addEventListener('click', function(e){ e.preventDefault(); openAdmin(); });
-    $('adminGo').addEventListener('click', adminLogin);
-    $('adminRefresh').addEventListener('click', function(){ if(adminKey) loadAdminLeads(adminKey); });
-    $('adminExport').addEventListener('click', exportAdminCsv);
-    $('adminClose').addEventListener('click', function(){ $('adminPanel').hidden = true; });
   }
 
   function setStatus(text, cls){
@@ -1237,105 +1201,6 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
         resetPlan();
       }
     }
-  }
-
-  function adminFetch(key){
-    return fetch(LEAD_ENDPOINT + '/leads', { headers: { 'x-admin-key': key } }).then(function(r){
-      if(r.status === 401) throw new Error('管理码不对');
-      if(!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    });
-  }
-
-  function fmtLeadTime(t){
-    var d = new Date(t);
-    function p(n){ return n < 10 ? '0' + n : '' + n; }
-    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
-  }
-
-  function renderAdminLeads(){
-    var tb = '';
-    adminLeads.forEach(function(r){
-      tb += '<tr><td>' + escapeHtml(fmtLeadTime(r.t)) + '</td>' +
-        '<td>' + escapeHtml(r.company || '') + '</td>' +
-        '<td>' + escapeHtml(r.product || '') + '</td>' +
-        '<td>' + escapeHtml(r.phone || '') + '</td>' +
-        '<td>' + (r.selfTrade ? '是' : '否') + '</td>' +
-        '<td>' + (r.over10m ? '是' : '否') + '</td>' +
-        '<td>' + escapeHtml((r.hs || '') + (r.flow === 'M' ? '（进）' : '（出）')) + '</td></tr>';
-    });
-    $('adminTable').querySelector('tbody').innerHTML = tb;
-    $('adminCount').textContent = '共 ' + adminLeads.length + ' 条';
-  }
-
-  function loadAdminLeads(key){
-    $('adminMsg').textContent = '正在读取…';
-    adminFetch(key).then(function(j){
-      adminLeads = (j && j.items) || [];
-      $('adminLogin').hidden = true;
-      $('adminListWrap').hidden = false;
-      $('adminMsg').textContent = '';
-      renderAdminLeads();
-    }, function(e){
-      if(e.message === '管理码不对' && key === adminKey && adminKey){
-        adminKey = '';
-        try{ localStorage.removeItem('yswm_admin_key'); }catch(err){}
-        $('adminLogin').hidden = false;
-        $('adminListWrap').hidden = true;
-      }
-      $('adminMsg').textContent = e.message === '管理码不对' ? '管理码不对，请重新输入。' : '读取失败，请稍后再试。';
-    });
-  }
-
-  function openAdmin(){
-    $('adminPanel').hidden = false;
-    if(adminKey){
-      $('adminLogin').hidden = true;
-      $('adminListWrap').hidden = false;
-      loadAdminLeads(adminKey);
-    } else {
-      $('adminLogin').hidden = false;
-      $('adminListWrap').hidden = true;
-      $('adminMsg').textContent = '';
-    }
-    $('adminPanel').scrollIntoView({ behavior: 'smooth' });
-  }
-
-  function adminLogin(){
-    var k = ($('adminKey').value || '').trim();
-    if(!k){ $('adminMsg').textContent = '请输入管理码。'; return; }
-    $('adminMsg').textContent = '正在验证…';
-    adminFetch(k).then(function(j){
-      adminKey = k;
-      try{ localStorage.setItem('yswm_admin_key', k); }catch(err){}
-      adminLeads = (j && j.items) || [];
-      $('adminKey').value = '';
-      $('adminLogin').hidden = true;
-      $('adminListWrap').hidden = false;
-      $('adminMsg').textContent = '';
-      renderAdminLeads();
-    }, function(e){
-      $('adminMsg').textContent = e.message === '管理码不对' ? '管理码不对，请重新输入。' : '读取失败，请稍后再试。';
-    });
-  }
-
-  function exportAdminCsv(){
-    if(!adminLeads.length){ $('adminMsg').textContent = '还没有可导出的记录。'; return; }
-    function cell(v){ return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"'; }
-    var rows = [['时间', '企业名称', '主营产品', '联系电话', '有自营外贸', '年外贸销售额超1000万', 'HS编码', '方向']];
-    adminLeads.forEach(function(r){
-      rows.push([fmtLeadTime(r.t), r.company || '', r.product || '', r.phone || '',
-        r.selfTrade ? '是' : '否', r.over10m ? '是' : '否', r.hs || '', r.flow === 'M' ? '进口' : '出口']);
-    });
-    var csv = '\uFEFF' + rows.map(function(r){ return r.map(cell).join(','); }).join('\r\n');
-    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'yswm-leads-' + fmtLeadTime(Date.now()).replace(/[-: ]/g, '') + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
   }
 
   async function run(){
