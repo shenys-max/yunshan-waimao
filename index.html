@@ -137,8 +137,17 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
 .pf-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .pf-note{font-size:12px;color:var(--muted)}
 .pf-err{color:var(--red);margin-top:8px}
+
+.calc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.calc-grid .pf-cell select{height:38px;border:1px solid var(--line);border-radius:4px;padding:0 8px;font-size:14px;color:var(--txt);background:#fff;width:100%}
+.calc-out{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.calc-line{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:3px 0}
+.calc-line span:last-child{font-variant-numeric:tabular-nums}
+.calc-total{font-weight:700;font-size:15px;border-top:1px dashed var(--line);margin-top:6px;padding-top:8px}
+.calc-hint{margin:10px 0 0}
 @media (max-width:900px){
   .split{grid-template-columns:minmax(0,1fr)}
+  .calc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:620px){
   .kpis{grid-template-columns:1fr 1fr;row-gap:14px}
@@ -258,6 +267,30 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
 
     <div class="conclusion" id="conclusion"></div>
 
+    <section class="block" id="calcBlock" hidden>
+      <h3 class="block-title">目的国到手成本计算器</h3>
+      <p class="hint">算客户拿到这批货一共要花多少钱：货值 + 运费港杂 + 目的国关税 + 进口增值税。</p>
+      <div class="calc-grid">
+        <label class="pf-cell">货值（元）
+          <input id="calcGoods" type="number" min="0" step="100" inputmode="decimal" placeholder="例如 100000">
+        </label>
+        <label class="pf-cell">运费 + 港杂（元）
+          <input id="calcFreight" type="number" min="0" step="100" inputmode="decimal" placeholder="例如 30000">
+        </label>
+        <label class="pf-cell">目的国
+          <select id="calcCountry"></select>
+        </label>
+        <label class="pf-cell">关税税率（%）
+          <input id="calcDuty" type="number" min="0" step="0.01" inputmode="decimal" placeholder="自动带出，可改">
+        </label>
+        <label class="pf-cell">进口增值税率（%）
+          <input id="calcVat" type="number" min="0" step="0.01" inputmode="decimal" placeholder="自动带出，可改">
+        </label>
+      </div>
+      <p class="hint calc-hint" id="calcHint"></p>
+      <div class="calc-out" id="calcOut"></div>
+    </section>
+
     <p class="note" id="about">
       统计值为海关汇总数，含估算与修订，仅供趋势参考；不含企业名称与提单明细。
       进口按 CIF 计、出口按 FOB 计。
@@ -355,6 +388,11 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     window.addEventListener('resize', function(){ if(mapChart) mapChart.resize(); });
     $('planBtn').addEventListener('click', planBtnClick);
     $('planForm').addEventListener('submit', submitPlanForm);
+    initCalc();
+    $('calcCountry').addEventListener('change', function(){ calcCountryAuto = false; onCalcCountry(); });
+    ['calcGoods', 'calcFreight', 'calcDuty', 'calcVat'].forEach(function(id){
+      $(id).addEventListener('input', calcRender);
+    });
   }
 
   function setStatus(text, cls){
@@ -981,6 +1019,117 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       : '当前编码暂无贸易数据，换个 HS 编码后再试。';
   }
 
+  // ---- 目的国到手成本计算器 ----
+  var tariffIndex = null;
+  var tariffVat = {};
+  var tariffCache = {};
+  var calcCountryAuto = true;
+
+  function calcHs6(){
+    return (planState && planState.hs) ? String(planState.hs).slice(0, 6) : '';
+  }
+  function calcNormName(s){ return String(s || '').replace(/中国|省|共和国|联邦|伊斯兰|王国|国$/g, '').trim(); }
+  function calcIndexEntry(code){
+    if(!tariffIndex) return null;
+    for(var i = 0; i < tariffIndex.length; i++){ if(String(tariffIndex[i].code) === String(code)) return tariffIndex[i]; }
+    return null;
+  }
+  function calcSetDefaultCountry(){
+    if(!tariffIndex || !tariffIndex.length) return;
+    var top = '';
+    if(planState && planState.ranking && planState.ranking.length){ top = countryName(planState.ranking[0].code); }
+    if(!top) return;
+    var want = calcNormName(top), hit = null;
+    for(var i = 0; i < tariffIndex.length; i++){ if(calcNormName(tariffIndex[i].cn) === want){ hit = tariffIndex[i]; break; } }
+    if(hit && $('calcCountry').querySelector('option[value="' + hit.code + '"]')) $('calcCountry').value = String(hit.code);
+  }
+  function calcLoadCountry(code){
+    if(tariffCache[code]) return Promise.resolve(tariffCache[code]);
+    return fetchLocalJson('data/tariff/' + code + '.json').then(function(j){ tariffCache[code] = j; return j; });
+  }
+  function initCalc(){
+    if(tariffIndex !== null) return;
+    Promise.all([
+      fetchLocalJson('data/tariff_index.json').catch(function(){ return []; }),
+      fetchLocalJson('data/vat_rates.json').catch(function(){ return {}; })
+    ]).then(function(res){
+      tariffIndex = res[0] || [];
+      tariffVat = res[1] || {};
+      var sel = $('calcCountry');
+      var opts = tariffIndex.filter(function(x){ return x.count > 0; }).slice().sort(function(a, b){ return String(a.cn).localeCompare(String(b.cn), 'zh-Hans-CN'); });
+      sel.innerHTML = opts.map(function(x){ return '<option value="' + x.code + '">' + escapeHtml(x.cn || x.en || x.code) + '</option>'; }).join('');
+      if(!opts.length){ $('calcHint').textContent = '目的国税率数据没有加载到。'; return; }
+      if(calcCountryAuto) calcSetDefaultCountry();
+      onCalcCountry();
+    });
+  }
+  function onCalcCountry(){
+    var code = $('calcCountry').value;
+    if(!code) return;
+    var entry = calcIndexEntry(code);
+    calcLoadCountry(code).then(function(j){
+      if($('calcCountry').value !== String(code)) return;
+      var hs6 = calcHs6();
+      var rate = (j && j.rates && hs6) ? j.rates[hs6] : undefined;
+      $('calcDuty').value = (rate === undefined || rate === null) ? '' : rate;
+      var v = (entry && tariffVat) ? tariffVat[entry.iso2] : null;
+      $('calcVat').value = (v && typeof v.rate === 'number') ? v.rate : '';
+      var msg = '';
+      if(rate === undefined || rate === null){
+        msg = '这个 HS 编码在' + (entry ? entry.cn : '该国') + '没有税率数据，请手动填关税率。';
+      }else{
+        msg = '关税：' + (entry ? entry.cn + ' ' : '') + '最惠国 ' + rate + '%（世界银行 WITS，' + (entry ? entry.year : '') + ' 年）；增值税为默认值，可手改。不含反倾销、消费税和清关费。';
+      }
+      if(v && v.note) msg += ' 增值税说明：' + v.note;
+      $('calcHint').textContent = msg;
+      calcRender();
+    }, function(){
+      $('calcHint').textContent = '这个国家的税率文件读取失败，请手动填税率。';
+      calcRender();
+    });
+  }
+  function calcNum(id){
+    var v = parseFloat($(id).value);
+    return isFinite(v) && v >= 0 ? v : NaN;
+  }
+  function calcMoney(n){
+    return '¥' + n.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+  }
+  function calcRender(){
+    var out = $('calcOut');
+    if(!out) return;
+    if(!calcHs6()){ out.innerHTML = ''; return; }
+    var goods = calcNum('calcGoods'), freight = calcNum('calcFreight');
+    if(!isFinite(goods) || !isFinite(freight)){
+      out.innerHTML = '<p class="hint">填上货值和运费 + 港杂，自动算客户到手总成本。</p>';
+      return;
+    }
+    var dutyR = calcNum('calcDuty'), vatR = calcNum('calcVat');
+    dutyR = isFinite(dutyR) ? dutyR : 0;
+    vatR = isFinite(vatR) ? vatR : 0;
+    var cif = goods + freight;
+    var duty = cif * dutyR / 100;
+    var vat = (cif + duty) * vatR / 100;
+    var tax = duty + vat;
+    var total = cif + tax;
+    out.innerHTML =
+      '<div class="calc-line"><span>货值</span><span>' + calcMoney(goods) + '</span></div>' +
+      '<div class="calc-line"><span>运费 + 港杂</span><span>' + calcMoney(freight) + '</span></div>' +
+      '<div class="calc-line"><span>到岸价（货值 + 运费港杂）</span><span>' + calcMoney(cif) + '</span></div>' +
+      '<div class="calc-line"><span>关税（' + dutyR + '%）</span><span>' + calcMoney(duty) + '</span></div>' +
+      '<div class="calc-line"><span>进口增值税（' + vatR + '%）</span><span>' + calcMoney(vat) + '</span></div>' +
+      '<div class="calc-line"><span>税费合计</span><span>' + calcMoney(tax) + '</span></div>' +
+      '<div class="calc-line calc-total"><span>客户到手总成本</span><span>' + calcMoney(total) + '</span></div>';
+  }
+  function calcOnQuery(){
+    var show = !!(planState && planState.flow === 'X' && calcHs6());
+    $('calcBlock').hidden = !show;
+    if(!show) return;
+    if(tariffIndex === null) return;
+    if(calcCountryAuto) calcSetDefaultCountry();
+    onCalcCountry();
+  }
+
   function planBtnClick(){
     if(planBusy) return;
     if(planText && planProfile){ generatePlan(planProfile); return; }
@@ -1269,6 +1418,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       names: planNames(keys, records)
     };
     resetPlan();
+    calcOnQuery();
     renderKpis(ctx, agg);
     renderChart([
       { year: OLD_YEAR, value: agg.totalOld },

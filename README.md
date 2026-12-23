@@ -20,11 +20,13 @@
 - 生成方案前先填表单：主营产品、企业名称、联系电话，以及「有自营外贸」「年外贸销售额超过 1000 万元」两个勾选；表单内容（不含电话）会写进提示词，影响方案侧重点
 - 方案生成每台设备每天限 3 次（本机 localStorage 计数）；HS 数据查询不受限
 - 线索存入 Cloudflare Worker + KV（`yswm-leads.syz110120.workers.dev`）；用 DSH 的「线索」插件查看（网站不再提供后台入口）
+- 目的国到手成本计算器（出口查询时显示）：填货值、运费 + 港杂，按目的国 + HS6 自动带出最惠国关税率（世界银行 WITS，标注年份）和进口增值税率（默认值，可手改），算出关税、进口增值税、税费合计和客户到手总成本
 - 页面打开时自动查询默认编码（961700）
 
 ## 数据
 
 - `data/countries.json`：国家 / 地区名称数组，数组下标即国家 / 地区 id
+- `data/tariff_index.json` / `data/tariff/<M49码>.json`：183 个目的国 × HS6 的最惠国关税率（世界银行 WITS TRAINS），由 `tools/fetch_tariff.py` 拉取；`data/vat_rates.json` 是默认增值税率表（可手改）
 - `data/hs/{hs4}.json`：每个 4 位 HS 大类一个文件，key 为 8 位 HS 编码，value 结构如下
 
 ```json

@@ -1,0 +1,998 @@
+{
+  "AF": {
+    "rate": 10,
+    "note": "标准VAT 10%；来源：OECD 2026"
+  },
+  "AL": {
+    "rate": 20,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "AQ": {
+    "rate": 0,
+    "note": "无常住居民/无VAT；来源：公开资料"
+  },
+  "DZ": {
+    "rate": 19,
+    "note": "标准VAT 19%；来源：OECD 2026"
+  },
+  "AS": {
+    "rate": 4,
+    "note": "进口消费税4%（非VAT）；来源：2026 American Samoa tax guide"
+  },
+  "AD": {
+    "rate": 4.5,
+    "note": "标准VAT 4.5%（另有9.5%等）；来源：OECD 2026"
+  },
+  "AO": {
+    "rate": 14,
+    "note": "标准VAT 14%；来源：OECD 2026；PwC"
+  },
+  "AG": {
+    "rate": 17,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "AZ": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026；PwC"
+  },
+  "AR": {
+    "rate": 21,
+    "note": "标准VAT 21%（部分商品27%）；来源：OECD 2026；PwC"
+  },
+  "AU": {
+    "rate": 10,
+    "note": "GST 10%；低值进口商品亦征GST；来源：OECD 2026；PwC"
+  },
+  "AT": {
+    "rate": 20,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "BS": {
+    "rate": 10,
+    "note": "标准VAT 10%；来源：OECD 2026；PwC"
+  },
+  "BH": {
+    "rate": 10,
+    "note": "标准VAT 10%；来源：OECD 2026；PwC"
+  },
+  "BD": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026；PwC"
+  },
+  "AM": {
+    "rate": 20,
+    "note": "标准VAT 20%；来源：OECD 2026；PwC"
+  },
+  "BB": {
+    "rate": 17.5,
+    "note": "标准VAT 17.5%（部分22%）；来源：OECD 2026；PwC"
+  },
+  "BE": {
+    "rate": 21,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "BM": {
+    "rate": 0,
+    "note": "无VAT/销售税，进口关税另计；来源：PwC Bermuda 2026"
+  },
+  "BT": {
+    "rate": 5,
+    "note": "新开征GST 5%（2026）；来源：OECD 2026"
+  },
+  "BO": {
+    "rate": 13,
+    "note": "标准VAT 13%；来源：OECD 2026"
+  },
+  "BA": {
+    "rate": 17,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "BW": {
+    "rate": 14,
+    "note": "标准VAT 14%；来源：OECD 2026；PwC"
+  },
+  "BV": {
+    "rate": 0,
+    "note": "无人居住/无VAT；来源：公开资料"
+  },
+  "BR": {
+    "rate": null,
+    "note": "无单一VAT：联邦PIS/COFINS 9.65%（非累计）+州ICMS 17%-20%+IPI 5%-30%；2026起CBS/IBS过渡；来源：OECD 2026注6；PwC"
+  },
+  "BZ": {
+    "rate": 12.5,
+    "note": "标准VAT 12.5%；来源：OECD 2026；PwC"
+  },
+  "IO": {
+    "rate": 0,
+    "note": "无常住商业/无VAT；来源：公开资料"
+  },
+  "SB": {
+    "rate": 15,
+    "note": "进口货物税15%（Goods Tax，非VAT），国内10%；来源：WTO Trade Policy Review"
+  },
+  "VG": {
+    "rate": 0,
+    "note": "无VAT，进口关税另计；来源：BVI政府/公开税制"
+  },
+  "BN": {
+    "rate": 0,
+    "note": "无VAT；来源：PwC Brunei 2026"
+  },
+  "BG": {
+    "rate": 20,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "MM": {
+    "rate": 5,
+    "note": "商业税一般5%（非VAT）；来源：PwC Myanmar 2026"
+  },
+  "BI": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026"
+  },
+  "BY": {
+    "rate": 20,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "KH": {
+    "rate": 10,
+    "note": "标准VAT 10%；来源：OECD 2026；PwC"
+  },
+  "CM": {
+    "rate": 19.25,
+    "note": "标准VAT 19.25%（含10%地方附加）；来源：OECD 2026；PwC"
+  },
+  "CA": {
+    "rate": 5,
+    "note": "联邦GST 5%；HST 13%-15%（部分省），魁北克另QST；来源：OECD 2026注7；PwC"
+  },
+  "CV": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026；PwC"
+  },
+  "KY": {
+    "rate": 0,
+    "note": "无VAT，进口关税另计；来源：PwC Cayman Islands 2026"
+  },
+  "CF": {
+    "rate": 19,
+    "note": "标准VAT 19%；来源：OECD 2026"
+  },
+  "LK": {
+    "rate": 18,
+    "note": "VAT 18%（部分商品20.5%）；来源：OECD 2026；PwC"
+  },
+  "TD": {
+    "rate": 18,
+    "note": "VAT 18%（OECD列17.5%+10%地方附加，资料有差异）；来源：OECD 2026；PwC"
+  },
+  "CL": {
+    "rate": 19,
+    "note": "标准VAT 19%；来源：OECD 2026；PwC"
+  },
+  "CN": {
+    "rate": 13,
+    "note": "标准VAT 13%（9%/6%适用于特定货物服务），进口环节同税率；来源：OECD 2026；PwC"
+  },
+  "TW": {
+    "rate": 5,
+    "note": "标准VAT 5%；来源：OECD 2026；PwC"
+  },
+  "CX": {
+    "rate": 0,
+    "note": "澳大利亚GST不适用（外部领地）；来源：澳大利亚税务局ATO"
+  },
+  "CC": {
+    "rate": 0,
+    "note": "澳大利亚GST不适用（外部领地）；来源：澳大利亚税务局ATO"
+  },
+  "CO": {
+    "rate": 19,
+    "note": "标准VAT 19%；来源：OECD 2026；PwC"
+  },
+  "KM": {
+    "rate": 10,
+    "note": "VAT/销售税10%；来源：2026税制资料（DGI）"
+  },
+  "YT": {
+    "rate": 0,
+    "note": "无VAT（法国CGI第294条）；进口另征octroi de mer等；来源：法国海关/税制资料"
+  },
+  "CG": {
+    "rate": 18.9,
+    "note": "VAT 18%+5%附加=18.9%（附加不可抵扣）；来源：PwC 2026；EY VAT Guide 2026"
+  },
+  "CD": {
+    "rate": 16,
+    "note": "标准VAT 16%；来源：OECD 2026；PwC"
+  },
+  "CK": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026"
+  },
+  "CR": {
+    "rate": 13,
+    "note": "标准VAT 13%；来源：OECD 2026；PwC"
+  },
+  "HR": {
+    "rate": 25,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "CU": {
+    "rate": 0,
+    "note": "无VAT；来源：OECD Revenue Statistics LAC 2026"
+  },
+  "CY": {
+    "rate": 19,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "CZ": {
+    "rate": 21,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "BJ": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026"
+  },
+  "DK": {
+    "rate": 25,
+    "note": "标准VAT 25%；格陵兰/法罗见GL/FO；来源：OECD 2026；欧盟委员会VAT rates"
+  },
+  "DM": {
+    "rate": 15,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "DO": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026；PwC"
+  },
+  "EC": {
+    "rate": 15,
+    "note": "VAT 15%（2026临时上调，法定13%）；来源：OECD 2026注10"
+  },
+  "SV": {
+    "rate": 13,
+    "note": "标准VAT 13%；来源：OECD 2026；PwC"
+  },
+  "GQ": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026；PwC"
+  },
+  "ET": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026；PwC"
+  },
+  "ER": {
+    "rate": 5,
+    "note": "销售税5%（非VAT）；来源：Trading Economics/厄立特里亚财政部"
+  },
+  "EE": {
+    "rate": 24,
+    "note": "标准VAT 24%；来源：OECD 2026；PwC"
+  },
+  "FO": {
+    "rate": 25,
+    "note": "标准VAT 25%；来源：OECD 2026"
+  },
+  "FK": {
+    "rate": 0,
+    "note": "无VAT/销售税；来源：Falkland Islands Tax Guide"
+  },
+  "GS": {
+    "rate": 0,
+    "note": "无常住居民/无VAT；来源：公开资料"
+  },
+  "FJ": {
+    "rate": 12.5,
+    "note": "标准VAT 12.5%；来源：OECD 2026注12"
+  },
+  "FI": {
+    "rate": 25.5,
+    "note": "标准VAT 25.5%；奥兰群岛见AX；来源：OECD 2026；欧盟委员会VAT rates"
+  },
+  "AX": {
+    "rate": 25.5,
+    "note": "芬兰标准VAT 25.5%；奥兰属欧盟海关区但非VAT区；来源：芬兰海关说明"
+  },
+  "FR": {
+    "rate": 20,
+    "note": "标准VAT 20%；科西嘉及海外领地另有税率（见GP/MQ/RE/GF/YT等）；来源：OECD 2026；欧盟委员会VAT rates"
+  },
+  "GF": {
+    "rate": 0,
+    "note": "无VAT（法国CGI第294条）；进口另征octroi de mer等；来源：法国海关/税制资料"
+  },
+  "PF": {
+    "rate": 16,
+    "note": "标准TVA 16%（另有13%/5%）；来源：法国海外领地税制资料；OECD 2026注13"
+  },
+  "TF": {
+    "rate": 0,
+    "note": "无常住居民/无VAT；来源：公开资料"
+  },
+  "DJ": {
+    "rate": 10,
+    "note": "标准VAT 10%；来源：OECD 2026"
+  },
+  "GA": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026；PwC"
+  },
+  "GE": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026；PwC"
+  },
+  "GM": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026"
+  },
+  "PS": {
+    "rate": 16,
+    "note": "标准VAT 16%；来源：PwC Palestinian territories 2026"
+  },
+  "DE": {
+    "rate": 19,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "GH": {
+    "rate": 20,
+    "note": "VAT 15%+NHIL 2.5%+GETFL 2.5%，2026年起合计20%；来源：加纳税务局GRA；OECD 2026"
+  },
+  "GI": {
+    "rate": 15,
+    "note": "2026-07-15起进口交易税15%（非VAT，逐年升至17%）；来源：Gibraltar政府/Hassans"
+  },
+  "KI": {
+    "rate": 12.5,
+    "note": "标准VAT 12.5%；来源：OECD 2026"
+  },
+  "GR": {
+    "rate": 24,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "GL": {
+    "rate": 0,
+    "note": "无VAT；来源：PwC Greenland 2026"
+  },
+  "GD": {
+    "rate": 15,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "GP": {
+    "rate": 8.5,
+    "note": "标准VAT 8.5%（法国海外省税率）；来源：法国公共财政总局DGFiP"
+  },
+  "GU": {
+    "rate": 0,
+    "note": "无VAT/销售税；4%营业税(BPT)另计；来源：2026 Guam tax guide"
+  },
+  "GT": {
+    "rate": 12,
+    "note": "标准VAT 12%；来源：OECD 2026；PwC"
+  },
+  "GN": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026"
+  },
+  "GY": {
+    "rate": 14,
+    "note": "标准VAT 14%；来源：OECD 2026；PwC"
+  },
+  "HT": {
+    "rate": 10,
+    "note": "标准VAT 10%；来源：OECD 2026"
+  },
+  "HM": {
+    "rate": 0,
+    "note": "无人居住/无VAT；来源：公开资料"
+  },
+  "VA": {
+    "rate": 0,
+    "note": "无VAT；来源：公开税制资料"
+  },
+  "HN": {
+    "rate": 15,
+    "note": "销售税15%（部分18%）；来源：OECD 2026；PwC"
+  },
+  "HK": {
+    "rate": 0,
+    "note": "无VAT/GST；来源：香港财经事务及库务局"
+  },
+  "HU": {
+    "rate": 27,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "IS": {
+    "rate": 24,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "IN": {
+    "rate": 18,
+    "note": "GST一般标准18%（5%/28%/40%等按品类）；进口另征关税；来源：OECD 2026；PwC"
+  },
+  "ID": {
+    "rate": 12,
+    "note": "标准VAT 12%；多数应税货物按DPP实际11%；来源：OECD 2026；PwC"
+  },
+  "IR": {
+    "rate": 10,
+    "note": "VAT 9%+1%附加，合计10%；来源：OECD 2026注15"
+  },
+  "IQ": {
+    "rate": null,
+    "note": "无统一VAT；销售税因品类而异；2026-12-01起进口关税统一5%（非VAT）；来源：PwC Iraq/中国商务部"
+  },
+  "IE": {
+    "rate": 23,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "IL": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026；PwC"
+  },
+  "IT": {
+    "rate": 22,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "CI": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026；PwC"
+  },
+  "JM": {
+    "rate": 15,
+    "note": "GCT 15%（部分20%/25%）；来源：OECD 2026；PwC"
+  },
+  "JP": {
+    "rate": 10,
+    "note": "标准消费税10%（食品等8%）；来源：OECD 2026；PwC"
+  },
+  "KZ": {
+    "rate": 16,
+    "note": "标准VAT 16%；来源：OECD 2026；PwC"
+  },
+  "JO": {
+    "rate": 16,
+    "note": "销售税16%；来源：OECD 2026；PwC"
+  },
+  "KE": {
+    "rate": 16,
+    "note": "标准VAT 16%；来源：OECD 2026；PwC"
+  },
+  "KP": {
+    "rate": null,
+    "note": "无可靠VAT公开数据；报道称销售税约15%（非VAT）；来源：Trading Economics/公开资料"
+  },
+  "KR": {
+    "rate": 10,
+    "note": "标准VAT 10%；来源：OECD 2026；PwC"
+  },
+  "KW": {
+    "rate": 0,
+    "note": "无VAT（实施推迟，预计2027）；来源：OECD 2026注27"
+  },
+  "KG": {
+    "rate": 12,
+    "note": "标准VAT 12%；来源：OECD 2026"
+  },
+  "LA": {
+    "rate": 10,
+    "note": "标准VAT 10%；来源：OECD 2026；PwC"
+  },
+  "LB": {
+    "rate": 11,
+    "note": "VAT 11%（拟升至12%）；来源：OECD 2026"
+  },
+  "LS": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026"
+  },
+  "LV": {
+    "rate": 21,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "LR": {
+    "rate": 13,
+    "note": "GST 13%；2027-01起VAT 15%；来源：PwC Liberia 2026"
+  },
+  "LY": {
+    "rate": 0,
+    "note": "无VAT/销售税；来源：Chambers Doing Business 2025"
+  },
+  "LI": {
+    "rate": 8.1,
+    "note": "标准VAT 8.1%（与瑞士同制）；来源：OECD 2026"
+  },
+  "LT": {
+    "rate": 21,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "LU": {
+    "rate": 17,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "MO": {
+    "rate": 0,
+    "note": "无VAT；来源：PwC Macau 2026"
+  },
+  "MG": {
+    "rate": 20,
+    "note": "标准VAT 20%；来源：OECD 2026；PwC"
+  },
+  "MW": {
+    "rate": 17.5,
+    "note": "标准VAT 17.5%；来源：OECD 2026"
+  },
+  "MY": {
+    "rate": null,
+    "note": "无VAT；SST销售税5%/10%按品类、服务税6%/8%；来源：PwC Malaysia 2026；OECD 2026注31"
+  },
+  "MV": {
+    "rate": 8,
+    "note": "GST 8%（旅游商品/服务17%）；来源：OECD 2026"
+  },
+  "ML": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026；PwC"
+  },
+  "MT": {
+    "rate": 18,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "MQ": {
+    "rate": 8.5,
+    "note": "标准VAT 8.5%（法国海外省税率）；来源：法国公共财政总局DGFiP"
+  },
+  "MR": {
+    "rate": 16,
+    "note": "标准VAT 16%；来源：OECD 2026；PwC"
+  },
+  "MU": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026；PwC"
+  },
+  "MX": {
+    "rate": 16,
+    "note": "标准VAT 16%；来源：OECD 2026；PwC"
+  },
+  "MC": {
+    "rate": 20,
+    "note": "标准VAT 20%（与法国同制）；来源：OECD 2026"
+  },
+  "MN": {
+    "rate": 10,
+    "note": "标准VAT 10%；来源：OECD 2026；PwC"
+  },
+  "MD": {
+    "rate": 20,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "ME": {
+    "rate": 21,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "MS": {
+    "rate": null,
+    "note": "无VAT；进口消费税按税则品类（示例15%）；来源：Montserrat Customs Duties and Consumption Tax Act"
+  },
+  "MA": {
+    "rate": 20,
+    "note": "标准VAT 20%；来源：OECD 2026；PwC"
+  },
+  "MZ": {
+    "rate": 16,
+    "note": "标准VAT 16%；来源：OECD 2026；PwC"
+  },
+  "OM": {
+    "rate": 5,
+    "note": "标准VAT 5%；来源：OECD 2026；PwC"
+  },
+  "NA": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026；PwC"
+  },
+  "NR": {
+    "rate": 0,
+    "note": "无VAT/GST；来源：OECD Revenue Statistics Asia-Pacific 2026"
+  },
+  "NP": {
+    "rate": 13,
+    "note": "VAT 13%；来源：OECD 2026"
+  },
+  "NL": {
+    "rate": 21,
+    "note": "标准VAT 21%；加勒比荷兰地区见BQ/CW/SX/AW；来源：OECD 2026；欧盟委员会VAT rates"
+  },
+  "CW": {
+    "rate": 6,
+    "note": "周转税6%（含进口，非VAT）；来源：EY Worldwide VAT Guide 2026"
+  },
+  "AW": {
+    "rate": 7,
+    "note": "BBO+BAVP+BAZV合计7%进口环节（非VAT）；来源：EY Worldwide VAT Guide 2026/Aruba DIMP"
+  },
+  "SX": {
+    "rate": 0,
+    "note": "无VAT；5%周转税不征于进口；来源：Grant Thornton 2025"
+  },
+  "BQ": {
+    "rate": 8,
+    "note": "无VAT；ABB进口环节：Bonaire 8%，Saba/St Eustatius 6%；来源：Belastingdienst CN"
+  },
+  "NC": {
+    "rate": 11,
+    "note": "TGC标准11%（另有6%/3%/22%）；来源：PwC New Caledonia 2026"
+  },
+  "VU": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026"
+  },
+  "NZ": {
+    "rate": 15,
+    "note": "GST 15%；来源：OECD 2026；PwC"
+  },
+  "NI": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026；PwC"
+  },
+  "NE": {
+    "rate": 19,
+    "note": "标准VAT 19%；来源：OECD 2026"
+  },
+  "NG": {
+    "rate": 7.5,
+    "note": "标准VAT 7.5%；来源：OECD 2026；PwC"
+  },
+  "NU": {
+    "rate": 12.5,
+    "note": "标准VAT 12.5%；来源：OECD 2026"
+  },
+  "NF": {
+    "rate": 0,
+    "note": "澳大利亚GST不适用；来源：澳大利亚税务局ATO"
+  },
+  "NO": {
+    "rate": 25,
+    "note": "标准VAT 25%；斯瓦尔巴/扬马延见SJ；来源：OECD 2026"
+  },
+  "MP": {
+    "rate": 0,
+    "note": "无VAT/销售税；营业税另计；来源：公开税制资料"
+  },
+  "UM": {
+    "rate": 0,
+    "note": "无人居住/无VAT；来源：公开资料"
+  },
+  "FM": {
+    "rate": null,
+    "note": "无VAT；进口税按品类、州销售税约3%-5%；来源：FSM投资指南/公开税制"
+  },
+  "MH": {
+    "rate": 0,
+    "note": "无VAT/GST；进口关税约5%另计；来源：IMF 2025/公开税制"
+  },
+  "PW": {
+    "rate": 10,
+    "note": "标准VAT 10%；来源：OECD 2026"
+  },
+  "PK": {
+    "rate": 18,
+    "note": "GST 18%（部分商品/服务更高）；来源：OECD 2026；PwC"
+  },
+  "PA": {
+    "rate": 7,
+    "note": "标准VAT 7%；来源：OECD 2026；PwC"
+  },
+  "PG": {
+    "rate": 10,
+    "note": "标准GST 10%；来源：OECD 2026；PwC"
+  },
+  "PY": {
+    "rate": 10,
+    "note": "标准VAT 10%（部分5%）；来源：OECD 2026；PwC"
+  },
+  "PE": {
+    "rate": 18,
+    "note": "IGV 18%（16%+2%市政税）；来源：OECD 2026注19"
+  },
+  "PH": {
+    "rate": 12,
+    "note": "标准VAT 12%；来源：OECD 2026；PwC"
+  },
+  "PN": {
+    "rate": 0,
+    "note": "无税收/VAT；来源：联合国/皮特凯恩资料"
+  },
+  "PL": {
+    "rate": 23,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "PT": {
+    "rate": 23,
+    "note": "标准VAT 23%；亚速尔16%、马德拉22%；来源：OECD 2026注20；欧盟委员会VAT rates"
+  },
+  "GW": {
+    "rate": 19,
+    "note": "标准VAT 19%；来源：OECD 2026"
+  },
+  "TL": {
+    "rate": 0,
+    "note": "无VAT（计划2027引入）；来源：OECD 2026注30"
+  },
+  "PR": {
+    "rate": 11.5,
+    "note": "销售与使用税(SUT) 11.5%，含进口；来源：PwC Puerto Rico 2026"
+  },
+  "QA": {
+    "rate": 0,
+    "note": "无VAT（实施推迟）；来源：OECD 2026注29"
+  },
+  "RE": {
+    "rate": 8.5,
+    "note": "标准VAT 8.5%（法国海外省税率）；来源：法国公共财政总局DGFiP"
+  },
+  "RO": {
+    "rate": 21,
+    "note": "标准VAT 21%；来源：OECD 2026；PwC"
+  },
+  "RU": {
+    "rate": 22,
+    "note": "标准VAT 22%（2026年起，原20%）；来源：OECD 2026"
+  },
+  "RW": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026；PwC"
+  },
+  "BL": {
+    "rate": 0,
+    "note": "无VAT；来源：法国海外领地税制资料"
+  },
+  "SH": {
+    "rate": 0,
+    "note": "无VAT；来源：St Helena 2026/27预算书"
+  },
+  "KN": {
+    "rate": 17,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "AI": {
+    "rate": 13,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "LC": {
+    "rate": 12.5,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "MF": {
+    "rate": 0,
+    "note": "无VAT；TGCA 4%适用于零售/服务（进口另征关税）；来源：Saint-Martin税务当局"
+  },
+  "PM": {
+    "rate": 0,
+    "note": "无VAT；进口以关税为主；来源：SPM Direction des Services Fiscaux/法国议会"
+  },
+  "VC": {
+    "rate": 16,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "SM": {
+    "rate": 17,
+    "note": "单阶段进口税17%（非VAT）；来源：San Marino Law 40/1972/2026税制"
+  },
+  "ST": {
+    "rate": 15,
+    "note": "VAT 15%（2023-12起）；来源：PwC/EY VAT Guide 2026"
+  },
+  "SA": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026；PwC"
+  },
+  "SN": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026；PwC"
+  },
+  "RS": {
+    "rate": 20,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "SC": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026"
+  },
+  "SL": {
+    "rate": 15,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "SG": {
+    "rate": 9,
+    "note": "GST 9%；来源：OECD 2026；PwC"
+  },
+  "SK": {
+    "rate": 23,
+    "note": "标准VAT 23%；来源：OECD 2026；PwC"
+  },
+  "VN": {
+    "rate": 10,
+    "note": "VAT 10%（部分商品2026年临时8%）；来源：OECD 2026注25"
+  },
+  "SI": {
+    "rate": 22,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "SO": {
+    "rate": 5,
+    "note": "进口销售税5%（非VAT；另有4%进口调节税）；来源：索马里财政部2025年报/2026海关资料"
+  },
+  "ZA": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026；PwC"
+  },
+  "ZW": {
+    "rate": 15.5,
+    "note": "标准VAT 15.5%；来源：OECD 2026"
+  },
+  "ES": {
+    "rate": 21,
+    "note": "标准VAT 21%；加那利群岛IGIC 7%，休达/梅利利亚另计；来源：OECD 2026注22；欧盟委员会VAT rates"
+  },
+  "SS": {
+    "rate": 18,
+    "note": "进口销售税18%（非VAT；2026/27财政法案；另有报道称20%）；来源：South Sudan MOFP Finance Bill 2026/27"
+  },
+  "SD": {
+    "rate": 17,
+    "note": "标准VAT 17%（部分30%/40%）；来源：OECD 2026"
+  },
+  "EH": {
+    "rate": 20,
+    "note": "摩洛哥控制区适用摩洛哥VAT 20%；地位争议；来源：摩洛哥税制/物流税则"
+  },
+  "SR": {
+    "rate": 10,
+    "note": "标准VAT 10%（部分25%）；来源：OECD 2026"
+  },
+  "SJ": {
+    "rate": 0,
+    "note": "无VAT（挪威VAT不适用于斯瓦尔巴和扬马延）；来源：挪威VAT法"
+  },
+  "SZ": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026"
+  },
+  "SE": {
+    "rate": 25,
+    "note": "欧盟标准VAT；来源：欧盟委员会VAT rates（TEDB）/OECD Consumption Tax Trends 2026"
+  },
+  "CH": {
+    "rate": 8.1,
+    "note": "标准VAT 8.1%（2024年起）；来源：OECD 2026；PwC"
+  },
+  "SY": {
+    "rate": null,
+    "note": "无正式VAT；消费税/进口税按品类；来源：公开税制资料（2026）"
+  },
+  "TJ": {
+    "rate": 14,
+    "note": "VAT 14%（非现金交易；现金交易更高）；来源：OECD 2026注23"
+  },
+  "TH": {
+    "rate": 7,
+    "note": "VAT 7%（临时至2027-09-30，之后预计10%）；来源：OECD 2026注24"
+  },
+  "TG": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026"
+  },
+  "TK": {
+    "rate": 0,
+    "note": "无VAT；来源：OECD Revenue Statistics Asia-Pacific 2026"
+  },
+  "TO": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026"
+  },
+  "TT": {
+    "rate": 12.5,
+    "note": "标准VAT 12.5%；来源：OECD 2026；PwC"
+  },
+  "AE": {
+    "rate": 5,
+    "note": "标准VAT 5%；来源：OECD 2026"
+  },
+  "TN": {
+    "rate": 19,
+    "note": "标准VAT 19%；来源：OECD 2026；PwC"
+  },
+  "TR": {
+    "rate": 20,
+    "note": "标准VAT 20%；来源：OECD 2026；PwC"
+  },
+  "TM": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026"
+  },
+  "TC": {
+    "rate": 0,
+    "note": "无VAT/销售税，进口关税另计；来源：Chambers 2026"
+  },
+  "TV": {
+    "rate": 7,
+    "note": "消费税7%（含进口，非VAT）；来源：Tuvalu Consumption Tax Act 2008/政府资料"
+  },
+  "UG": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026；PwC"
+  },
+  "UA": {
+    "rate": 20,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "MK": {
+    "rate": 18,
+    "note": "标准VAT/GST；来源：OECD Consumption Tax Trends 2026（2026-07-01）"
+  },
+  "EG": {
+    "rate": 14,
+    "note": "标准VAT 14%；来源：OECD 2026；PwC"
+  },
+  "GB": {
+    "rate": 20,
+    "note": "标准VAT 20%（部分商品5%/0%）；来源：OECD 2026；PwC"
+  },
+  "GG": {
+    "rate": 0,
+    "note": "无GST；拟2028年引入5% GST（尚未实施）；来源：PwC Guernsey 2026；Guernsey政府"
+  },
+  "JE": {
+    "rate": 5,
+    "note": "GST 5%；来源：OECD 2026；PwC"
+  },
+  "IM": {
+    "rate": 20,
+    "note": "标准VAT 20%（英国VAT制度）；来源：OECD 2026；PwC"
+  },
+  "TZ": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026；PwC"
+  },
+  "US": {
+    "rate": 0,
+    "note": "无联邦增值税，各州销售税另计；来源：OECD Consumption Tax Trends 2026（美国无VAT）"
+  },
+  "VI": {
+    "rate": 0,
+    "note": "无销售税；5%总收益税另计；进口消费税按品类；来源：2026 USVI tax guide"
+  },
+  "BF": {
+    "rate": 18,
+    "note": "标准VAT 18%；来源：OECD 2026"
+  },
+  "UY": {
+    "rate": 22,
+    "note": "标准VAT 22%（部分10%）；来源：OECD 2026；PwC"
+  },
+  "UZ": {
+    "rate": 12,
+    "note": "标准VAT 12%；来源：OECD 2026；PwC"
+  },
+  "VE": {
+    "rate": 16,
+    "note": "标准VAT 16%（部分31%）；来源：OECD 2026；PwC"
+  },
+  "WF": {
+    "rate": 0,
+    "note": "无VAT；进口关税/消费税另计；来源：法国议会/IEOM税制资料"
+  },
+  "WS": {
+    "rate": 15,
+    "note": "标准VAT 15%；来源：OECD 2026"
+  },
+  "YE": {
+    "rate": 5,
+    "note": "一般销售税5%（非VAT）；冲突地区执行有限；来源：也门财政部/2026税制资料"
+  },
+  "ZM": {
+    "rate": 16,
+    "note": "标准VAT 16%；来源：OECD 2026；PwC"
+  }
+}
