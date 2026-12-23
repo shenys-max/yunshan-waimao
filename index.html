@@ -124,6 +124,9 @@ svg.chart{width:100%;height:auto;display:block}
 .empty{padding:26px;text-align:center;color:var(--muted);font-size:12px}
 
 .table-wrap{overflow-x:auto}
+#worldMap{width:100%;height:340px}
+#rankTableWrap{max-height:60vh;overflow:auto}
+#rankTableWrap thead th{position:sticky;top:0;background:#0d1a2e;z-index:1}
 table{width:100%;border-collapse:collapse;font-size:12px}
 th,td{padding:8px 6px;border-bottom:1px solid rgba(28,48,80,.8);text-align:right;white-space:nowrap}
 th{color:var(--muted);font-weight:500;letter-spacing:.04em}
@@ -212,10 +215,16 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
       </div>
     </div>
 
+    <div class="panel" id="mapPanel" hidden>
+      <div class="panel-title" id="mapTitle">世界热力地图</div>
+      <div id="worldMap"></div>
+      <div class="hint" id="mapHint"></div>
+    </div>
+
     <div class="panel" id="rankPanel" hidden>
       <div class="panel-title" id="rankTitle">主要市场排行</div>
       <div id="rankBars" class="bars"></div>
-      <div class="table-wrap">
+      <div class="table-wrap" id="rankTableWrap">
         <table id="rankTable">
           <thead><tr><th>#</th><th>国家/地区</th><th>2025 贸易额</th><th>份额</th></tr></thead>
           <tbody></tbody>
@@ -255,6 +264,7 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
   </footer>
 </div>
 
+<script src="vendor/echarts.min.js"></script>
 <script>
 (function(){
   "use strict";
@@ -269,6 +279,10 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
   var countries = null;
   var hsFiles = {};
   var runSeq = 0;
+  var mapChart = null;
+  var worldPromise = null;
+  var worldNames = null;
+  var worldCnByEn = null;
 
   function saveCache(){
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch(e){}
@@ -284,6 +298,7 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
   function init(){
     $('go').addEventListener('click', run);
     $('hs').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ run(); } });
+    window.addEventListener('resize', function(){ if(mapChart) mapChart.resize(); });
   }
 
   function setStatus(text, cls){
@@ -505,16 +520,133 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
     });
     $('rankBars').innerHTML = bh;
     var tb = '';
-    rows.slice(0, 20).forEach(function(r, i){
+    rows.forEach(function(r, i){
       var share = (totalNew !== null && totalNew > 0) ? (r.value / totalNew * 100).toFixed(1) + '%' : '—';
       tb += '<tr><td>' + (i+1) + '</td><td class="num" style="text-align:left">' + escapeHtml(countryName(r.code)) + '</td>' +
         '<td class="num">' + usdShort(r.value) + ' 美元</td>' +
         '<td class="num">' + share + '</td></tr>';
     });
     $('rankTable').querySelector('tbody').innerHTML = tb;
-    $('rankHint').textContent = '共 ' + rows.length + ' 个国家/地区有 2025 年数据（按中国' + ctx.flowName +
-      '额降序，份额按 2025 年总' + ctx.flowName + '额）';
+    $('rankHint').textContent = '共 ' + rows.length + ' 个国家/地区有 2025 年数据，下方已全部列出（条形图只显示前 12 名；份额按 2025 年总' + ctx.flowName + '额）';
     panel.hidden = false;
+  }
+
+  function loadWorldMap(){
+    if(worldPromise) return worldPromise;
+    worldPromise = Promise.all([
+      fetchLocalJson('assets/world.json'),
+      fetchLocalJson('assets/world_names.json')
+    ]).then(function(res){
+      if(!res[0] || !res[0].features){ throw new Error('地图数据格式错误'); }
+      echarts.registerMap('world', res[0]);
+      worldNames = res[1] || {};
+      worldCnByEn = {};
+      Object.keys(worldNames).forEach(function(cn){
+        var en = worldNames[cn];
+        if(!worldCnByEn[en]) worldCnByEn[en] = cn;
+      });
+      return true;
+    }, function(err){
+      worldPromise = null;
+      throw err;
+    });
+    return worldPromise;
+  }
+
+  function mapLabel(en, parts){
+    if(parts.length === 1) return parts[0];
+    if(en === 'China') return '中国（含港澳台）';
+    return parts.join('、');
+  }
+
+  function drawWorldMap(ctx, agg){
+    var box = $('worldMap');
+    if(!box || !worldNames || typeof echarts === 'undefined') return;
+    if(!mapChart) mapChart = echarts.init(box);
+    var merged = {};
+    var unmatched = 0;
+    agg.ranking.forEach(function(r){
+      var cn = countryName(r.code);
+      var en = worldNames[cn];
+      if(!en){ unmatched++; return; }
+      var m = merged[en];
+      if(!m) m = merged[en] = { value: 0, parts: [] };
+      m.value += r.value;
+      if(m.parts.indexOf(cn) === -1) m.parts.push(cn);
+    });
+    var list = Object.keys(merged).map(function(en){
+      var m = merged[en];
+      return { name: en, raw: m.value, parts: m.parts };
+    });
+    list.sort(function(a, b){ return b.raw - a.raw; });
+    var maxv = list.length ? list[0].raw : 1;
+    var vmax = Math.log10(maxv + 1);
+    var data = list.map(function(it){
+      return { name: it.name, value: Math.log10(it.raw + 1), raw: it.raw, parts: it.parts };
+    });
+    var total = agg.totalNew;
+    mapChart.setOption({
+      backgroundColor: 'transparent',
+      tooltip: {
+        trigger: 'item',
+        backgroundColor: 'rgba(8,18,38,.95)',
+        borderColor: '#1c3050',
+        textStyle: { color: '#e8f1ff', fontSize: 12 },
+        formatter: function(p){
+          var d = p && p.data;
+          if(!d || d.raw === undefined){
+            var nm = (worldCnByEn && worldCnByEn[p.name]) ? worldCnByEn[p.name] : p.name;
+            return escapeHtml(nm) + '<br/>无数据';
+          }
+          var label = escapeHtml(mapLabel(d.name, d.parts));
+          var share = (total && total > 0) ? '（' + (d.raw / total * 100).toFixed(1) + '%）' : '';
+          return label + '<br/>' + NEW_YEAR + ' 年' + ctx.flowName + '额：' + usdShort(d.raw) + ' 美元' + share;
+        }
+      },
+      visualMap: {
+        show: true,
+        min: 0,
+        max: vmax,
+        left: 6,
+        bottom: 6,
+        itemWidth: 10,
+        itemHeight: 90,
+        calculable: false,
+        textStyle: { color: '#7e95b8', fontSize: 10 },
+        text: ['高', '低'],
+        inRange: { color: ['#14324d', '#1d5c7a', '#2a9d8f', '#e9c46a', '#e76f51'] },
+        formatter: function(v){ return usdShort(Math.pow(10, v) - 1); }
+      },
+      series: [{
+        type: 'map',
+        map: 'world',
+        roam: false,
+        zoom: 1.05,
+        selectedMode: false,
+        itemStyle: { areaColor: '#0f2038', borderColor: '#1c3050', borderWidth: 0.4 },
+        emphasis: { label: { show: false }, itemStyle: { areaColor: '#4be3d0' } },
+        data: data
+      }]
+    }, true);
+    $('mapHint').textContent = '已着色 ' + data.length + ' 个国家/地区' +
+      (unmatched ? '；另有 ' + unmatched + ' 个地区无对应地图（小岛、特殊区域等），见下方完整表' : '') +
+      '。颜色按 2025 年' + ctx.flowName + '额对数刻度，越亮越高。';
+  }
+
+  function renderMapPanel(ctx, agg){
+    var panel = $('mapPanel');
+    if(!agg || !agg.ranking || !agg.ranking.length || typeof echarts === 'undefined'){
+      panel.hidden = true;
+      return;
+    }
+    panel.hidden = false;
+    $('mapTitle').textContent = NEW_YEAR + ' 年 · 中国' + ctx.flowName + '金额世界热力图';
+    $('mapHint').textContent = '世界地图加载中…';
+    loadWorldMap().then(function(){
+      drawWorldMap(ctx, agg);
+    }, function(){
+      $('mapHint').textContent = '世界地图加载失败，可看下方完整排行。';
+    });
   }
 
   function usdShort(v){
@@ -764,6 +896,7 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
     ]);
     renderTable(tableRows);
     renderRanking(ctx, agg.totalNew, agg.ranking);
+    renderMapPanel(ctx, agg);
     $('conclusion').innerHTML = buildConclusion(ctx, agg, ctByYear);
     $('result').hidden = false;
 
