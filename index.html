@@ -1193,7 +1193,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       out.innerHTML = mdPlan(planText) +
         '<div class="plan-actions"><button type="button" class="plan-copy" id="planCopy">复制方案</button>' +
         '<button type="button" class="plan-copy" id="planAgain">重新生成</button></div>' +
-        '<p class="plan-note">以上结合当前查询数据生成，仅供方向参考；具体服务内容、价格和承诺以双方确认的方案和报价单为准。</p>';
+        '<p class="plan-note">仅供方向参考；具体服务内容、价格和承诺以双方确认的方案和报价单为准。</p>';
       $('planCopy').addEventListener('click', copyPlanText);
       $('planAgain').addEventListener('click', function(){ if(!planBusy) generatePlan(profile); });
       $('planHint').textContent = '';
