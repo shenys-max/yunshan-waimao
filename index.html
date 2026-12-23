@@ -109,6 +109,23 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
 .contact-qr{flex:0 0 auto;text-align:center;font-size:12px;color:var(--muted);line-height:1.4}
 .contact-qr img{display:block;width:72px;height:74px;margin:0 auto 2px}
 
+.plan{margin-top:24px}
+.plan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.plan-head .block-title{margin-bottom:4px}
+.plan-head .hint{margin:0}
+.plan-btn{height:40px;padding:0 16px;border:1px solid var(--accent);border-radius:4px;background:var(--accent);color:#fff;font-size:14px;cursor:pointer;flex:0 0 auto}
+.plan-btn:disabled{opacity:.55;cursor:wait}
+.plan-out{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;line-height:1.85}
+.plan-out h4{margin:14px 0 4px;font-size:15px}
+.plan-out p{margin:6px 0}
+.plan-out ul{margin:4px 0 8px;padding-left:20px}
+.plan-out li{margin:2px 0}
+.plan-out strong{font-weight:600}
+.plan-actions{margin-top:12px}
+.plan-copy{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--txt);font-size:12px;cursor:pointer;margin-right:8px}
+.plan-copy:hover{border-color:var(--accent);color:var(--accent)}
+.plan-note{font-size:12px;color:var(--muted);margin-top:10px}
+
 @media (max-width:900px){
   .split{grid-template-columns:minmax(0,1fr)}
 }
@@ -136,6 +153,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     <span class="brand">云山外贸通</span>
     <div class="topnav">
       <a class="nav" href="#about">数据说明</a>
+      <a class="nav" href="#plan">方案</a>
       <a class="nav" href="#contact">联系</a>
     </div>
   </div>
@@ -234,6 +252,17 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     </p>
   </section>
 
+  <section class="block plan" id="plan">
+    <div class="plan-head">
+      <div>
+        <h3 class="block-title">一键生成专属外贸运营方案</h3>
+        <p class="hint" id="planHint">先查询一个 HS 编码，再结合这组数据生成获客方案。</p>
+      </div>
+      <button class="plan-btn" id="planBtn" type="button" disabled>一键生成方案</button>
+    </div>
+    <div id="planOut" class="plan-out" hidden></div>
+  </section>
+
   <section class="contact" id="contact">
     <img class="contact-photo" src="assets/shenyunshan.jpg" alt="沈云山" loading="lazy">
     <div class="contact-main">
@@ -268,6 +297,9 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
   var worldPromise = null;
   var worldNames = null;
   var worldCnByEn = null;
+  var planState = null;
+  var planText = '';
+  var planBusy = false;
 
   function saveCache(){
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch(e){}
@@ -284,6 +316,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     $('go').addEventListener('click', run);
     $('hs').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ run(); } });
     window.addEventListener('resize', function(){ if(mapChart) mapChart.resize(); });
+    $('planBtn').addEventListener('click', generatePlan);
   }
 
   function setStatus(text, cls){
@@ -823,6 +856,191 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     $('matchInfo').textContent = text;
   }
 
+  var PLAN_ENDPOINT = 'https://yunshan-ai-relay.pages.dev';
+  var PLAN_MODEL = 'deepseek-chat';
+  var PLAN_KEY = 'sk-35ad9d0d31c54a4a95c0ccb97d33cf0b';
+  var PLAN_SYSTEM = [
+    '你是云山外贸通的资深外贸获客顾问，要给中国工厂老板写一份针对具体产品的《外贸获客运营方案》。说话像做了多年外贸的老手：直接、具体、用大白话，不堆术语，不写空话套话。',
+    '只依据本次给出的海关统计数据做判断，年份、金额、同比、国家和占比必须与所给一致；不得编造数据、调研、客户案例或客户名单。没有给出的行业、竞争对手、认证、关税、运费等情况，只能列为「下一步需要核实」，不能当成事实。',
+    '按下面的二级标题结构输出（Markdown）：',
+    '## 一、这组数据说明了什么（两三句话讲清 2025 年规模、同比、市场集中度；下滑不能回避）',
+    '## 二、值得重点跟进的 2–3 个市场（每个说清为什么，用数据说话；提醒落地前还要核实准入、认证、竞争）',
+    '## 三、获客怎么打（独立站、谷歌搜索/SEO、社媒如 TikTok、Facebook、主动开发，讲清先后顺序和作用，不堆平台名）',
+    '## 四、接下来 6 个月怎么安排（分阶段写，最后列出工厂要准备的东西）',
+    '## 五、云山外贸获客代运营能接哪一段（三条核心服务：独立站建设、运营和广告投放；社媒运营、内容生产和广告投放；客户触达。标准增长：独立站 + 社媒 + 回上门询盘（首响、初筛、转交工厂业务）；全案陪跑：在标准基础上增加筛名单、主动开发（领英、企业邮箱、WhatsApp 等）、客服承接、销售协同。两档都是 6 个月起。）',
+    '## 六、下一步（想进一步沟通，联系沈云山 175 0750 0007，或加微信——页面底部有二维码）',
+    '必须遵守：',
+    '- 不写价格、月费和任何报价数字；',
+    '- 不承诺成交、排名、线索量、投资回报或任何结果；',
+    '- 不编造客户案例、名单、资质；所有对外内容、价格、交期和承诺由工厂确认；',
+    '- 全文 700–1100 字，简体中文，直接给方案正文，不要开场白和结尾客套。'
+  ].join('\n');
+
+  function planUid(){
+    var k = 'yswm_uid', v = '';
+    try{ v = localStorage.getItem(k) || ''; }catch(e){}
+    if(!v){
+      v = '';
+      for(var i = 0; i < 8; i++) v += Math.floor(Math.random() * 16).toString(16);
+      try{ localStorage.setItem(k, v); }catch(e){}
+    }
+    return v.toUpperCase();
+  }
+
+  function planNames(keys, records){
+    var names = [];
+    keys.forEach(function(k){
+      var n = records[k] && records[k].n;
+      if(n){ n = String(n); if(names.indexOf(n) === -1) names.push(n); }
+    });
+    return names.slice(0, 4);
+  }
+
+  function resetPlan(){
+    planText = '';
+    var out = $('planOut');
+    out.hidden = true;
+    out.innerHTML = '';
+    var hasData = !!(planState && (planState.totalNew !== null || planState.totalOld !== null || planState.ranking.length));
+    $('planBtn').disabled = !hasData || planBusy;
+    $('planBtn').textContent = '一键生成方案';
+    $('planHint').textContent = hasData
+      ? '结合当前 HS 编码的 ' + NEW_YEAR + ' 年' + planState.flowName + '金额、同比和主要市场，生成一份专属外贸获客方案。'
+      : '当前编码暂无贸易数据，换个 HS 编码后再试。';
+  }
+
+  function buildPlanMessages(st){
+    var lines = [];
+    lines.push('产品：HS ' + st.hs + (st.names.length ? '（' + st.names.join('；') + '）' : ''));
+    lines.push('数据方向：中国' + st.flowName + (st.flow === 'M' ? '（按原产国）' : '（按目的地）'));
+    var head = NEW_YEAR + ' 年' + st.flowName + '额：' +
+      (st.totalNew === null ? '无记录' : usdShort(st.totalNew) + ' 美元');
+    if(st.totalOld !== null){
+      head += '；' + OLD_YEAR + ' 年：' + usdShort(st.totalOld) + ' 美元';
+      if(st.totalOld > 0 && st.totalNew !== null){
+        head += '；同比：' + pct((st.totalNew / st.totalOld - 1) * 100);
+      }
+    }
+    lines.push(head);
+    lines.push(NEW_YEAR + ' 年有数据的国家/地区：' + st.countries + ' 个');
+    if(st.ranking.length){
+      var top = st.ranking.slice(0, 12);
+      if(st.totalNew && st.totalNew > 0){
+        var top3 = st.ranking.slice(0, 3).reduce(function(a, r){ return a + r.value; }, 0);
+        lines.push('前三大市场合计占比：' + (top3 / st.totalNew * 100).toFixed(1) + '%');
+      }
+      lines.push('前 ' + top.length + ' 大市场（2025 年金额，占比）：');
+      top.forEach(function(r, i){
+        var share = (st.totalNew && st.totalNew > 0) ? '，占 ' + (r.value / st.totalNew * 100).toFixed(1) + '%' : '';
+        lines.push((i + 1) + '. ' + countryName(r.code) + '：' + usdShort(r.value) + ' 美元' + share);
+      });
+    }
+    if(st.flow === 'M'){
+      lines.push('说明：以上是中国进口数据。分析市场时请围绕进口来源结构，并说明它对做出口有什么参考价值，不能把进口数据当成出口数据。');
+    }
+    var user = lines.join('\n') + '\n\n请为这个产品写一份专属外贸获客运营方案。';
+    return [{ role: 'system', content: PLAN_SYSTEM }, { role: 'user', content: user }];
+  }
+
+  function mdPlan(text){
+    var lines = String(text).replace(/\r/g, '').split('\n');
+    var html = '', inList = false;
+    function inline(s){
+      return escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    }
+    function closeList(){ if(inList){ html += '</ul>'; inList = false; } }
+    lines.forEach(function(raw){
+      var t = raw.trim();
+      if(!t){ closeList(); return; }
+      var h = t.match(/^#{1,4}\s+(.+)/);
+      if(h){ closeList(); html += '<h4>' + inline(h[1]) + '</h4>'; return; }
+      var li = t.match(/^(?:[-*•]\s+|\d+[.、)]\s*)(.+)/);
+      if(li){
+        if(!inList){ html += '<ul>'; inList = true; }
+        html += '<li>' + inline(li[1]) + '</li>';
+        return;
+      }
+      closeList();
+      html += '<p>' + inline(t) + '</p>';
+    });
+    closeList();
+    return html;
+  }
+
+  function fallbackCopy(t){
+    var ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); $('planHint').textContent = '方案已复制。'; }
+    catch(e){ $('planHint').textContent = '复制失败，请手动长按选择文字。'; }
+    document.body.removeChild(ta);
+  }
+
+  function copyPlanText(){
+    if(!planText) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(planText).then(function(){
+        $('planHint').textContent = '方案已复制。';
+      }, function(){ fallbackCopy(planText); });
+    } else {
+      fallbackCopy(planText);
+    }
+  }
+
+  async function generatePlan(){
+    if(planBusy) return;
+    var st = planState;
+    if(!st || (st.totalNew === null && st.totalOld === null && !st.ranking.length)){
+      $('planHint').textContent = '当前编码暂无贸易数据，换个 HS 编码后再试。';
+      return;
+    }
+    planBusy = true;
+    $('planBtn').disabled = true;
+    $('planBtn').textContent = '生成中…';
+    $('planHint').textContent = '正在生成方案，大约需要 20–60 秒，请不要离开本页。';
+    var out = $('planOut');
+    out.hidden = false;
+    out.innerHTML = '<p>正在结合当前数据生成方案…</p>';
+    try{
+      var res = await fetch(PLAN_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + PLAN_KEY,
+          'cf-aig-metadata': JSON.stringify({ uid: planUid() }),
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ model: PLAN_MODEL, messages: buildPlanMessages(st), stream: false, max_tokens: 2200, temperature: 0.7 })
+      });
+      if(planState !== st) return;
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      var j = await res.json();
+      var text = j && j.choices && j.choices[0] && j.choices[0].message ? (j.choices[0].message.content || '') : '';
+      if(!text.trim()) throw new Error('empty');
+      if(planState !== st) return;
+      planText = text.trim();
+      out.innerHTML = mdPlan(planText) +
+        '<div class="plan-actions"><button type="button" class="plan-copy" id="planCopy">复制方案</button>' +
+        '<button type="button" class="plan-copy" id="planAgain">重新生成</button></div>' +
+        '<p class="plan-note">以上由 AI 结合当前查询数据生成，仅供方向参考；具体服务内容、价格和承诺以双方确认的方案和报价单为准。</p>';
+      $('planCopy').addEventListener('click', copyPlanText);
+      $('planAgain').addEventListener('click', function(){ if(!planBusy) generatePlan(); });
+      $('planHint').textContent = '方案已生成，可以直接复制或截图发给工厂老板。';
+    }catch(e){
+      if(planState !== st) return;
+      out.innerHTML = '<p>生成没有成功，请稍后再试；也可以直接联系沈云山 175 0750 0007。</p>';
+      $('planHint').textContent = '生成失败，可稍后重试。';
+    }finally{
+      planBusy = false;
+      if(planState === st){
+        $('planBtn').disabled = false;
+        $('planBtn').textContent = planText ? '重新生成' : '一键生成方案';
+      } else {
+        resetPlan();
+      }
+    }
+  }
+
   async function run(){
     var hs = $('hs').value.trim();
     if(!/^\d{4,8}$/.test(hs)){
@@ -878,6 +1096,17 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     var ctByYear = {};
 
     setMatchInfo(ctx, keys, records);
+    planState = {
+      hs: hs,
+      flow: flow,
+      flowName: ctx.flowName,
+      totalNew: agg.totalNew,
+      totalOld: agg.totalOld,
+      ranking: agg.ranking.slice(0, 12),
+      countries: agg.ranking.length,
+      names: planNames(keys, records)
+    };
+    resetPlan();
     renderKpis(ctx, agg);
     renderChart([
       { year: OLD_YEAR, value: agg.totalOld },
