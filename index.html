@@ -941,12 +941,18 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
   var PLAN_MODEL = 'deepseek-chat';
   var PLAN_KEY = 'sk-35ad9d0d31c54a4a95c0ccb97d33cf0b';
   var PLAN_SYSTEM = [
-    '你是云山外贸通的资深外贸获客顾问，要给中国工厂老板写一份针对具体产品的《外贸获客运营方案》。说话像做了多年外贸的老手：直接、具体、用大白话，不堆术语，不写空话套话。',
-    '只依据本次给出的海关统计数据做判断，年份、金额、同比、国家和占比必须与所给一致；不得编造数据、调研、客户案例或客户名单。没有给出的行业、竞争对手、认证、关税、运费等情况，只能列为「下一步需要核实」，不能当成事实。',
+    '你是云山外贸通的资深外贸顾问，做了多年工厂出海和外贸一线，要给中国工厂老板写一份针对具体产品的《外贸获客运营方案》。说话直接、具体、用大白话，不堆术语，不写空话套话。',
+    '动笔前先用你的行业常识做一遍桌面研判：这类产品在哪些国家、哪些场景有真实需求，哪些市场已经太卷。只写你有把握的，拿不准的点名「需要核实」。',
+    '数据是起点，不是结论。给出的海关数据（年份、金额、同比、国家、占比）必须照原样引用，但不许只把排名念一遍，要做真正的研判：',
+    '- 大市场先看竞争。份额高的国家往往最卷：价格战、认证和关税门槛、渠道早被占、账期长。比如美国占了一大块，要直说这块蛋糕竞争最激烈，能不能挤进去、靠什么挤。',
+    '- 别只盯前几名。结合产品用途和行业常识，去找「数据里不大、但有结构性机会」的国家——基建、房地产、制造业转移、农业、物流仓储、灾后重建、气候都会带来需求。比如卖砖机别只盯欧美，非洲这两年在搞基建的国家要留意；卖篷布要想到运输、仓储、工地、农业等场景。这只是举例，别照搬；这类判断要标明是按行业经验的推测，不是数据算出来的。',
+    '- 至少给一个反常识或被低估的点，落到国家、产品用途、买家类型。',
+    '- 提到的重点市场，每个都写：需求从哪来、竞争和门槛（关税/认证/价格/渠道）、怎么小成本先试（例如先用独立站落地页、广告测点击和询盘）。',
+    '- 不编造报告、统计数字、新闻、政策条文或客户名单。不确定的写「需要核实」，不许装作上过网查过。',
     '方案要结合给出的企业情况来调整重点：没有自营外贸的，把起步阶段该做的事讲清楚；已有自营外贸、年外贸额超过 1000 万的，直接讲怎么放大和提速。',
     '按下面的二级标题结构输出（Markdown）：',
-    '## 一、这组数据说明了什么（两三句话讲清 2025 年规模、同比、市场集中度；下滑不能回避）',
-    '## 二、值得重点跟进的 2–3 个市场（每个说清为什么，用数据说话；提醒落地前还要核实准入、认证、竞争）',
+    '## 一、这组数据说明了什么（两三句话：规模、同比、集中度；大市场的竞争说透，下滑不能回避）',
+    '## 二、值得重点跟进的市场（2–3 个：一个主力、一个增量/被低估的、一个观察；每个说清需求逻辑、竞争与门槛、先怎么验证）',
     '## 三、获客怎么打（独立站、谷歌搜索/SEO、社媒如 TikTok、Facebook、主动开发，讲清先后顺序和作用，不堆平台名）',
     '## 四、接下来 6 个月怎么安排（分阶段写，最后列出工厂要准备的东西）',
     '## 五、云山外贸获客代运营能接哪一段（三条核心服务：独立站建设、运营和广告投放；社媒运营、内容生产和广告投放；客户触达。标准增长：独立站 + 社媒 + 回上门询盘（首响、初筛、转交工厂业务）；全案陪跑：在标准基础上增加筛名单、主动开发（领英、企业邮箱、WhatsApp 等）、客服承接、销售协同。两档都是 6 个月起。）',
@@ -955,7 +961,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     '- 不写价格、月费和任何报价数字；',
     '- 不承诺成交、排名、线索量、投资回报或任何结果；',
     '- 不编造客户案例、名单、资质；所有对外内容、价格、交期和承诺由工厂确认；',
-    '- 全文 700–1100 字，简体中文，直接给方案正文，不要开场白和结尾客套。'
+    '- 全文 800–1200 字，简体中文，直接给方案正文，不要开场白和结尾客套。'
   ].join('\n');
 
   function planUid(){
@@ -1062,16 +1068,30 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
     lines.push(head);
     lines.push(NEW_YEAR + ' 年有数据的国家/地区：' + st.countries + ' 个');
     if(st.ranking.length){
-      var top = st.ranking.slice(0, 12);
+      var top = st.ranking.slice(0, 20);
       if(st.totalNew && st.totalNew > 0){
         var top3 = st.ranking.slice(0, 3).reduce(function(a, r){ return a + r.value; }, 0);
         lines.push('前三大市场合计占比：' + (top3 / st.totalNew * 100).toFixed(1) + '%');
       }
-      lines.push('前 ' + top.length + ' 大市场（2025 年金额，占比）：');
+      lines.push('前 ' + top.length + ' 大市场（2025 年金额，占比，同比）：');
       top.forEach(function(r, i){
         var share = (st.totalNew && st.totalNew > 0) ? '，占 ' + (r.value / st.totalNew * 100).toFixed(1) + '%' : '';
-        lines.push((i + 1) + '. ' + countryName(r.code) + '：' + usdShort(r.value) + ' 美元' + share);
+        var g = (r.prev !== null && r.prev !== undefined && r.prev > 0) ? '，同比 ' + pct((r.value / r.prev - 1) * 100) : '';
+        lines.push((i + 1) + '. ' + countryName(r.code) + '：' + usdShort(r.value) + ' 美元' + share + g);
       });
+      var growers = st.ranking.filter(function(r){
+        return r.prev !== null && r.prev !== undefined && r.prev > 0 && r.value > 0;
+      }).map(function(r){
+        return { name: countryName(r.code), value: r.value, g: (r.value / r.prev - 1) * 100 };
+      }).filter(function(x){
+        return x.g > 0 && st.totalNew && x.value >= st.totalNew * 0.003;
+      }).sort(function(a, b){ return b.g - a.g; }).slice(0, 8);
+      if(growers.length){
+        lines.push('2025 年同比增速靠前的市场（金额，同比；金额太小的已略去）：');
+        growers.forEach(function(x, i){
+          lines.push((i + 1) + '. ' + x.name + '：' + usdShort(x.value) + ' 美元，同比 ' + x.g.toFixed(1) + '%');
+        });
+      }
     }
     if(st.flow === 'M'){
       lines.push('说明：以上是中国进口数据。分析市场时请围绕进口来源结构，并说明它对做出口有什么参考价值，不能把进口数据当成出口数据。');
@@ -1176,7 +1196,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
         '<p class="plan-note">以上由 AI 结合当前查询数据生成，仅供方向参考；具体服务内容、价格和承诺以双方确认的方案和报价单为准。</p>';
       $('planCopy').addEventListener('click', copyPlanText);
       $('planAgain').addEventListener('click', function(){ if(!planBusy) generatePlan(profile); });
-      $('planHint').textContent = '方案已生成，可以直接复制或截图发给工厂老板。';
+      $('planHint').textContent = '';
     }catch(e){
       if(planState !== st) return;
       out.innerHTML = '<p>生成没有成功，请稍后再试；也可以直接联系沈云山 175 0750 0007。</p>';
@@ -1359,7 +1379,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:v
       flowName: ctx.flowName,
       totalNew: agg.totalNew,
       totalOld: agg.totalOld,
-      ranking: agg.ranking.slice(0, 12),
+      ranking: agg.ranking,
       countries: agg.ranking.length,
       names: planNames(keys, records)
     };
