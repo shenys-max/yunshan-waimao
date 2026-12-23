@@ -59,6 +59,16 @@ body::before{
 }
 .panel-title{font-size:12px;letter-spacing:.12em;color:var(--muted);margin-bottom:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.grid.simple{grid-template-columns:1fr auto}
+.grid.simple .go-btn{min-width:120px;padding:0 18px}
+.hint{font-size:11px;color:var(--muted);margin:10px 2px 0;line-height:1.6}
+.hint b{color:#bfe9ff;font-weight:600}
+.adv{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:0 10px}
+.adv summary{cursor:pointer;font-size:12px;color:var(--muted);padding:9px 0;list-style:none}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary::before{content:"▸ ";color:var(--cyan)}
+.adv[open] summary::before{content:"▾ "}
+.adv .grid{margin:2px 0 12px}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:11px;color:var(--muted);letter-spacing:.08em}
 .field input,.field select{
@@ -149,38 +159,44 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
 
   <section class="panel">
     <div class="panel-title">输入 HS 编码，看市场趋势</div>
-    <div class="grid">
+    <div class="grid simple">
       <div class="field">
         <label for="hs">HS 编码（4–6 位）</label>
         <input id="hs" inputmode="numeric" maxlength="6" value="961700" placeholder="如 961700">
-      </div>
-      <div class="field">
-        <label for="reporter">报告国（谁的数据）</label>
-        <select id="reporter"></select>
-      </div>
-      <div class="field">
-        <label for="partner">伙伴国（对谁）</label>
-        <select id="partner"></select>
-      </div>
-      <div class="field">
-        <label for="flow">贸易流向</label>
-        <select id="flow">
-          <option value="X">出口</option>
-          <option value="M">进口</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="startYear">起始年</label>
-        <select id="startYear"></select>
-      </div>
-      <div class="field">
-        <label for="endYear">结束年</label>
-        <select id="endYear"></select>
       </div>
       <div class="field field-btn">
         <button class="go-btn" id="go" type="button">查询趋势</button>
       </div>
     </div>
+    <div class="hint">默认查：<b>去年</b> · <b>中国 → 全球</b> · 出口，并往前看 5 年趋势。</div>
+    <details class="adv">
+      <summary>高级选项：报告国 / 伙伴国 / 流向 / 年份</summary>
+      <div class="grid">
+        <div class="field">
+          <label for="reporter">报告国（谁的数据）</label>
+          <select id="reporter"></select>
+        </div>
+        <div class="field">
+          <label for="partner">伙伴国（对谁）</label>
+          <select id="partner"></select>
+        </div>
+        <div class="field">
+          <label for="flow">贸易流向</label>
+          <select id="flow">
+            <option value="X">出口</option>
+            <option value="M">进口</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="startYear">起始年</label>
+          <select id="startYear"></select>
+        </div>
+        <div class="field">
+          <label for="endYear">结束年</label>
+          <select id="endYear"></select>
+        </div>
+      </div>
+    </details>
     <div class="chips">
       <span>示例：</span>
       <button class="chip" type="button" id="chip1">961700 真空保温容器 · 中国 → 全球 · 出口</button>
@@ -285,20 +301,22 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
     });
   }
 
+  var LAST_YEAR = (new Date().getFullYear() || 2026) - 1;
+
   function init(){
     fillSelect($('reporter'), COUNTRIES, null);
     fillSelect($('partner'), COUNTRIES, ['0','全球（World）']);
     $('reporter').value = '156';
     $('partner').value = '0';
 
-    for(var y = 2010; y <= 2025; y++){
+    for(var y = 2010; y <= LAST_YEAR + 1; y++){
       var o1 = document.createElement('option'); o1.value = y; o1.textContent = y;
       $('startYear').appendChild(o1);
       var o2 = document.createElement('option'); o2.value = y; o2.textContent = y;
       $('endYear').appendChild(o2);
     }
-    $('startYear').value = '2020';
-    $('endYear').value = '2024';
+    $('startYear').value = String(LAST_YEAR - 4);
+    $('endYear').value = String(LAST_YEAR);
 
     $('go').addEventListener('click', run);
     $('hs').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ run(); } });
@@ -307,8 +325,8 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
       $('reporter').value = '156';
       $('partner').value = '0';
       $('flow').value = 'X';
-      $('startYear').value = '2020';
-      $('endYear').value = '2024';
+      $('startYear').value = String(LAST_YEAR - 4);
+      $('endYear').value = String(LAST_YEAR);
       run();
     });
   }
@@ -636,6 +654,7 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
   }
 
   init();
+  run();
 })();
 </script>
 </body>
