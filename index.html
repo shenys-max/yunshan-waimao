@@ -115,6 +115,14 @@ body::before{
 .k-val.red{color:var(--red)}
 .k-sub{font-size:11px;color:var(--muted);margin-top:2px}
 
+.bars{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.bar-row{display:grid;grid-template-columns:20px 96px 1fr 86px;gap:8px;align-items:center;font-size:12px}
+.bar-rank{color:var(--muted);font-variant-numeric:tabular-nums}
+.bar-name{color:#d6e8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{height:8px;background:rgba(90,140,220,.16);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:4px}
+.bar-val{text-align:right;color:var(--cyan);font-variant-numeric:tabular-nums}
+
 svg.chart{width:100%;height:auto;display:block}
 .ax{fill:#7d93b7;font-size:9px;font-family:inherit}
 .ax-val{fill:#bfe9ff;font-size:9px}
@@ -167,7 +175,7 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
         <button class="go-btn" id="go" type="button">查询趋势</button>
       </div>
     </div>
-    <div class="hint">默认查：<b>去年</b> · <b>中国 → 全球</b> · 出口，并往前看 5 年趋势。</div>
+    <div class="hint">默认查：<b>最近一年</b> · <b>中国 → 全球</b> · 出口。</div>
     <details class="adv">
       <summary>高级选项：报告国 / 伙伴国 / 流向 / 年份</summary>
       <div class="grid">
@@ -224,6 +232,18 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
       </div>
     </div>
 
+    <div class="panel" id="rankPanel" hidden>
+      <div class="panel-title" id="rankTitle">主要市场排行</div>
+      <div id="rankBars" class="bars"></div>
+      <div class="table-wrap">
+        <table id="rankTable">
+          <thead><tr><th>#</th><th>国家/地区</th><th>贸易额</th><th>份额</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hint" id="rankHint"></div>
+    </div>
+
     <div class="panel">
       <div class="panel-title">贸易额走势（USD）</div>
       <div id="chart"></div>
@@ -273,6 +293,8 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
     [203,'捷克'],[348,'匈牙利'],[642,'罗马尼亚'],[398,'哈萨克斯坦']
   ];
 
+  var PARTNER_CODES = "4,248,8,12,16,20,24,660,10,28,886,32,51,533,36,40,31,44,48,50,52,112,56,58,84,204,60,64,68,535,70,72,74,80,86,92,76,96,100,837,854,108,132,116,120,124,136,140,148,830,152,156,344,446,162,166,170,174,178,184,188,384,191,192,531,196,203,200,408,278,180,866,720,208,262,212,214,588,218,818,222,226,232,233,748,231,230,234,238,280,242,246,260,251,254,258,583,266,270,268,276,288,292,300,304,308,312,316,320,831,324,624,328,332,334,336,340,348,352,699,356,360,364,368,372,833,376,380,388,392,832,400,398,404,296,412,414,417,418,428,422,426,430,434,438,440,442,450,454,458,462,466,470,584,474,478,480,175,250,484,488,496,499,500,504,508,104,580,516,520,524,528,530,532,540,554,558,562,566,570,574,807,579,578,512,490,582,586,585,591,590,592,598,600,459,604,608,612,616,620,630,634,410,498,868,638,717,642,643,646,647,461,652,654,659,658,662,534,663,666,670,882,674,678,457,682,686,688,891,690,694,698,702,703,705,90,706,710,239,728,711,724,839,144,275,729,736,740,744,752,756,757,760,158,762,835,764,626,768,772,776,780,788,792,795,796,798,800,804,784,826,834,581,840,858,849,850,842,841,810,860,548,862,704,872,876,732,887,890,894,836,716".split(",");
+
   var $ = function(id){ return document.getElementById(id); };
   var CACHE_KEY = 'yswm_cache_v1';
   var cache = {};
@@ -310,7 +332,7 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
       var o2 = document.createElement('option'); o2.value = y; o2.textContent = y;
       $('endYear').appendChild(o2);
     }
-    $('startYear').value = String(LAST_YEAR - 4);
+    $('startYear').value = String(LAST_YEAR);
     $('endYear').value = String(LAST_YEAR);
 
     $('go').addEventListener('click', run);
@@ -431,6 +453,75 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
     return isFinite(n) ? n : null;
   }
 
+  function partnerNameOf(code, fallback){
+    var n = nameOf(code);
+    return n === String(code) ? (fallback || code) : n;
+  }
+
+  function buildRankUrl(reporter, flow, hs, year){
+    var u = 'https://comtradeapi.un.org/public/v1/preview/C/A/HS';
+    return u + '?reporterCode=' + encodeURIComponent(reporter) +
+      '&period=' + encodeURIComponent(year) +
+      '&partnerCode=' + encodeURIComponent(PARTNER_CODES.join(',')) +
+      '&partner2Code=0' +
+      '&cmdCode=' + encodeURIComponent(hs) +
+      '&flowCode=' + encodeURIComponent(flow) +
+      '&customsCode=C00' +
+      '&motCode=0' +
+      '&maxRecords=500' +
+      '&includeDesc=true';
+  }
+
+  async function fetchRanking(ctx, year){
+    var key = 'rank|' + ctx.reporter + '|' + ctx.flow + '|' + ctx.hs + '|' + year;
+    if(cache[key]) return cache[key];
+    var res = await fetchComtrade(buildRankUrl(ctx.reporter, ctx.flow, ctx.hs, year));
+    var rows = (res && Array.isArray(res.data)) ? res.data : [];
+    var out = [];
+    rows.forEach(function(r){
+      var code = String(r.partnerCode);
+      if(code === '0' || code === String(ctx.reporter)) return;
+      var v = Number(r.primaryValue);
+      if(!isFinite(v) || v <= 0) return;
+      out.push({ code: code, name: r.partnerDesc || code, value: v });
+    });
+    out.sort(function(a,b){ return b.value - a.value; });
+    cache[key] = out;
+    saveCache();
+    return out;
+  }
+
+  function renderRanking(ctx, year, rows){
+    var panel = $('rankPanel');
+    if(!rows || !rows.length){ panel.hidden = true; return; }
+    var total = 0;
+    rows.forEach(function(r){ total += r.value; });
+    var word = ctx.flow === 'X' ? '出口市场' : '进口来源地';
+    $('rankTitle').textContent = year + ' 年 · ' + ctx.reporterName + ' ' + word + '排行（按伙伴国）';
+    var top = rows.slice(0, 12);
+    var maxv = top[0].value || 1;
+    var bh = '';
+    top.forEach(function(r, i){
+      var w = Math.max(2, Math.round(r.value / maxv * 100));
+      bh += '<div class="bar-row">' +
+        '<span class="bar-rank">' + (i+1) + '</span>' +
+        '<span class="bar-name">' + partnerNameOf(r.code, r.name) + '</span>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + w + '%"></div></div>' +
+        '<span class="bar-val">' + usdShort(r.value) + '</span>' +
+        '</div>';
+    });
+    $('rankBars').innerHTML = bh;
+    var tb = '';
+    rows.slice(0, 20).forEach(function(r, i){
+      tb += '<tr><td>' + (i+1) + '</td><td class="num" style="text-align:left">' + partnerNameOf(r.code, r.name) + '</td>' +
+        '<td class="num">' + usdShort(r.value) + ' 美元</td>' +
+        '<td class="num">' + (total > 0 ? (r.value / total * 100).toFixed(1) + '%' : '—') + '</td></tr>';
+    });
+    $('rankTable').querySelector('tbody').innerHTML = tb;
+    $('rankHint').textContent = '共 ' + rows.length + ' 个国家/地区有数据（按报告国' + ctx.flowName + '额降序，份额按有数据伙伴合计）';
+    panel.hidden = false;
+  }
+
   function usdShort(v){
     if(v === null || v === undefined || !isFinite(v)) return '—';
     var a = Math.abs(v);
@@ -517,7 +608,7 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
     return valid.length > 1 ? valid[valid.length-2] : null;
   }
 
-  function renderKpis(ctx, rows){
+  function renderKpis(ctx, rows, prevData){
     var valid = rows.filter(function(r){ return r && !r.empty && r.value !== null && !r.error; });
     if(!valid.length){
       ['kpiValue','kpiYoY','kpiCagr','kpiWgt'].forEach(function(id){ $(id).textContent = '—'; });
@@ -525,7 +616,7 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
       return;
     }
     var last = valid[valid.length-1];
-    var prev = valid.length > 1 ? valid[valid.length-2] : null;
+    var prev = valid.length > 1 ? valid[valid.length-2] : ((prevData && !prevData.empty && prevData.value !== null && !prevData.error) ? prevData : null);
     $('kpiValue').textContent = usdShort(last.value) + ' 美元';
     $('kpiValueSub').textContent = last.year + ' 年 · ' + ctx.reporterName + ' ' + ctx.flowName;
 
@@ -560,33 +651,49 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
     $('kpiWgtSub').textContent = last.year + ' 年' + (last.isNetWgtEstimated || last.isQtyEstimated ? '（含估算）' : '');
   }
 
-  function buildConclusion(ctx, rows){
+  function buildConclusion(ctx, rows, rank, prevData){
     var valid = rows.filter(function(r){ return r && !r.empty && r.value !== null && !r.error; });
     if(!valid.length){
       return '没有查到 <b>' + ctx.reporterName + '</b> 在 ' + ctx.from + '–' + ctx.to + ' 年 ' +
         ctx.flowName + ' <b>HS ' + ctx.hs + '</b> 的记录。可能原因：该国未上报这个编码、年份太新还没发布，或这一组合确实没有贸易。可以换年份、换伙伴国（或把伙伴国设为「全球」）再试。';
     }
     var first = valid[0], last = valid[valid.length-1];
-    var chg = (first.value > 0) ? (last.value / first.value - 1) * 100 : null;
-    var hi = valid.reduce(function(a,b){ return b.value > a.value ? b : a; });
-    var lo = valid.reduce(function(a,b){ return b.value < a.value ? b : a; });
     var t = '';
-    t += ctx.from + '–' + ctx.to + ' 年间，<b>' + ctx.reporterName + '</b> 对 <b>' + ctx.partnerName +
-      '</b> 的 HS <b>' + ctx.hs + '</b> ' + ctx.flowName + '额';
-    if(chg !== null){
-      t += '从 ' + first.year + ' 年的 <b>' + usdShort(first.value) + ' 美元</b> 变为 ' + last.year +
-        ' 年的 <b>' + usdShort(last.value) + ' 美元</b>，整体' + (chg >= 0 ? '增长' : '下降') +
-        ' <b>' + Math.abs(chg).toFixed(1) + '%</b>（年均' + pct((Math.pow(last.value / first.value, 1 / Math.max(1, last.year - first.year)) - 1) * 100) + '）。';
+    if(valid.length === 1){
+      t += last.year + ' 年，<b>' + ctx.reporterName + '</b> 对 <b>' + ctx.partnerName +
+        '</b> 的 HS <b>' + ctx.hs + '</b> ' + ctx.flowName + '额为 <b>' + usdShort(last.value) + ' 美元</b>。';
+      if(prevData && !prevData.empty && prevData.value !== null && prevData.value > 0 && !prevData.error){
+        t += ' 同比 ' + pct((last.value / prevData.value - 1) * 100) + '。';
+      }
     } else {
-      t += '最新一年为 <b>' + usdShort(last.value) + ' 美元</b>。';
-    }
-    t += ' 最高在 <b>' + hi.year + '</b> 年（' + usdShort(hi.value) + ' 美元），最低在 <b>' + lo.year + '</b> 年（' + usdShort(lo.value) + ' 美元）。';
-    var pl = prevLast(valid);
-    if(pl && pl.value > 0){
-      t += ' 最新一年（' + last.year + '）同比 ' + pct((last.value / pl.value - 1) * 100) + '。';
+      var chg = (first.value > 0) ? (last.value / first.value - 1) * 100 : null;
+      var hi = valid.reduce(function(a,b){ return b.value > a.value ? b : a; });
+      var lo = valid.reduce(function(a,b){ return b.value < a.value ? b : a; });
+      t += ctx.from + '–' + ctx.to + ' 年间，<b>' + ctx.reporterName + '</b> 对 <b>' + ctx.partnerName +
+        '</b> 的 HS <b>' + ctx.hs + '</b> ' + ctx.flowName + '额';
+      if(chg !== null){
+        t += '从 ' + first.year + ' 年的 <b>' + usdShort(first.value) + ' 美元</b> 变为 ' + last.year +
+          ' 年的 <b>' + usdShort(last.value) + ' 美元</b>，整体' + (chg >= 0 ? '增长' : '下降') +
+          ' <b>' + Math.abs(chg).toFixed(1) + '%</b>（年均' + pct((Math.pow(last.value / first.value, 1 / Math.max(1, last.year - first.year)) - 1) * 100) + '）。';
+      } else {
+        t += '最新一年为 <b>' + usdShort(last.value) + ' 美元</b>。';
+      }
+      t += ' 最高在 <b>' + hi.year + '</b> 年（' + usdShort(hi.value) + ' 美元），最低在 <b>' + lo.year + '</b> 年（' + usdShort(lo.value) + ' 美元）。';
+      var pl = prevLast(valid);
+      if(pl && pl.value > 0){
+        t += ' 最新一年（' + last.year + '）同比 ' + pct((last.value / pl.value - 1) * 100) + '。';
+      }
     }
     if(valid.some(function(r){ return r.isQtyEstimated || r.isNetWgtEstimated; })){
       t += ' <span style="color:var(--amber)">部分年份带有估算标记（数量/重量为 UN 估算值）。</span>';
+    }
+    if(rank && rank.length){
+      var total = 0;
+      rank.forEach(function(r){ total += r.value; });
+      var top3 = rank.slice(0, 3).map(function(r, i){
+        return (i+1) + '. ' + partnerNameOf(r.code, r.name) + ' ' + usdShort(r.value) + ' 美元（' + (r.value / total * 100).toFixed(1) + '%）';
+      }).join('；');
+      t += ' 主要' + ctx.flowName + '市场（前 3）：' + top3 + '。';
     }
     t += ' 以上是宏观统计口径，不含具体企业名单。';
     return t;
@@ -634,10 +741,31 @@ footer{margin-top:28px;color:#546b8d;font-size:11px;text-align:center;line-heigh
       }
     }
 
-    renderKpis(ctx, rows);
+    var prevData = null;
+    if(y1 === y2){
+      try{
+        var pr = await fetchYear(ctx, y1 - 1);
+        prevData = pr.data;
+      }catch(e){
+        prevData = null;
+      }
+    }
+
+    var validRows = rows.filter(function(r){ return r && !r.empty && r.value !== null && !r.error; });
+    var rankYear = validRows.length ? validRows[validRows.length-1].year : y2;
+    var rankRows = null;
+    try{
+      setStatus('正在拉取 ' + rankYear + ' 年全球市场排行…', '');
+      rankRows = await fetchRanking(ctx, rankYear);
+    }catch(e){
+      rankRows = null;
+    }
+
+    renderKpis(ctx, rows, prevData);
     renderChart(rows);
     renderTable(rows);
-    $('conclusion').innerHTML = buildConclusion(ctx, rows);
+    renderRanking(ctx, rankYear, rankRows);
+    $('conclusion').innerHTML = buildConclusion(ctx, rows, rankRows, prevData);
     $('result').hidden = false;
 
     var okCount = rows.filter(function(r){ return r && !r.empty && !r.error; }).length;
